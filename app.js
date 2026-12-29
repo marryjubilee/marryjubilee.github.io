@@ -285,7 +285,7 @@ $('clockText').oninput = $('clockDay').oninput = hint
 function tubeHint () { const bad = !tubeId($('tubeText').value); $('tubeOk').disabled = bad; $('tubeHint').textContent = bad && $('tubeText').value ? '유튜브 영상 주소가 아니에요.' : '' }
 $('pickTube').onclick = async () => {
   const copied = await pc.copied().catch(() => '') // 유튜브 주소를 복사해 뒀으면 채워 준다
-  $('tubeText').value = tubeId(copied) ? copied : ''; tubeHint(); $('tubeBox').showModal(); $('tubeText').select()
+  $('tubeText').value = tubeId(copied) ? copied : ''; tubeHint(); const t = $('tubeText'), touch = matchMedia('(pointer:coarse)').matches; t.disabled = touch; $('tubeBox').showModal(); t.disabled = false; if (!touch) t.select() // 손으로 쓰는 화면에서는 주소 칸을 누르기 전까지 키보드를 띄우지 않는다
 }
 $('tubeText').oninput = tubeHint
 $('tubeBox').querySelector('form').onsubmit = e => {
