@@ -151,7 +151,7 @@ async function openBook (b) {
   try {
     if (b.error) throw new Error(b.error)
     const found = await readBook(new Uint8Array(b.data))
-    if (!found.length) throw new Error('‘입력시각’이 있는 표를 찾지 못했습니다.')
+    if (!found.length) throw new Error('‘입력시각’이 있는 표를 찾지 못했습니다. 장부나 ‘메리쥬빌레 접수’에서 저장한 엑셀을 골라 주세요.')
     // 적어 둔 짧은 메모를 줄마다 찾아 붙인다.
     const keys = found.map(s => memoKeys(s, b.name)), old = await pc.memos(keys.flat()).catch(() => [])
     let n = 0

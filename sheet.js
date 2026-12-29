@@ -176,7 +176,26 @@ function findTime (cells) {
   return best && best[1].length > 1 ? [Math.min(...best[1]) - 1, best[0]] : null
 }
 
+/** ‘메리쥬빌레 접수’에서 저장한 표면 나뉘어 있는 날짜와 시간을 ‘입력시각’ 한 칸으로 합친다. */
+function joinTime (cells, shift) {
+  for (const [head, header] of cells) {
+    const title = titles(header), [no, date, time, who] = ['번호', '날짜', '시간', '이름'].map(t => title.get(t))
+    if (title.has('입력시각') || !no || !date || !time || !who) continue
+    header.set(time, { text: '입력시각', isNumber: false }); header.delete(date)
+    for (const [r, line] of cells) {
+      if (r <= head) continue
+      const d = line.get(date), t = line.get(time), n = line.get(no); line.delete(date)
+      if (n) n.text = n.text.replace(/\s*번째$/, '')
+      if (!d || !t) continue
+      const day = d.isNumber ? Clock.day(Math.round((Math.floor(Number(d.text)) + shift - 25569) * DAY)) : d.text, sec = Math.round(Number(t.text) % 1 * DAY) % DAY
+      line.set(time, { text: day + ' ' + (t.isNumber ? `${z(Math.floor(sec / 3600))}:${z(Math.floor(sec / 60) % 60)}:${z(sec % 60)}` : t.text), isNumber: false })
+    }
+    return
+  }
+}
+
 function makeSheet (id, name, cells, bills, shift) {
+  joinTime(cells, shift)
   const at = findTime(cells)
   if (!at) return null
   const [head, time] = at, header = cells.get(head) || new Map(), below = [...cells.keys()].filter(r => r > head).sort((a, b) => a - b)
