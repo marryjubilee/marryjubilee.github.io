@@ -3,7 +3,7 @@
 const YT = 'https://www.youtube.com', id = new URLSearchParams(location.search).get('v')
 const send = m => parent.postMessage(m, location.origin)
 const now = { time: 0, length: 0, state: -1, title: '' }
-let frame = null, ready = false, heard = false
+let frame = null, ready = false
 const tell = m => frame?.contentWindow?.postMessage(JSON.stringify({ id: 1, channel: 'widget', ...m }), YT)
 const command = (func, ...args) => tell({ event: 'command', func, args })
 addEventListener('message', e => {
@@ -20,7 +20,8 @@ addEventListener('message', e => {
   if (e.origin !== YT || e.source !== frame?.contentWindow) return
   let m; try { m = typeof e.data === 'string' ? JSON.parse(e.data) : e.data } catch { return }
   if (!m?.event) return
-  if (!heard) { heard = true; for (const x of ['onStateChange', 'onError']) command('addEventListener', x) }
+  // 유튜브가 들을 준비가 됐다고 하면 바로 다시 알린다. 이 말만으로는 아직 연결된 것이 아니다.
+  if (m.event === 'readyToListen') return tell({ event: 'listening' })
   if (m.event === 'onError') return send({ kind: 'error', code: Number(m.info?.errorCode ?? m.info) })
   if (m.event === 'onStateChange') now.state = Number(m.info?.playerState ?? m.info)
   if (m.info && typeof m.info === 'object') {
@@ -30,7 +31,8 @@ addEventListener('message', e => {
     if (m.info.videoData?.title) now.title = String(m.info.videoData.title).slice(0, 200)
   }
   if (!ready && (m.event === 'onReady' || m.event === 'initialDelivery')) {
-    ready = true; send({ kind: 'ready', title: now.title })
+    ready = true; for (const x of ['onStateChange', 'onError']) command('addEventListener', x)
+    send({ kind: 'ready', title: now.title })
     setInterval(() => send({ kind: 'tick', ...now }), 200)
   }
 })
@@ -40,6 +42,6 @@ if (/^[\w-]{11}$/.test(id || '')) {
   frame.src = `${YT}/embed/${id}?` + new URLSearchParams({ enablejsapi: 1, origin: location.origin, widgetid: 1, controls: 0, playsinline: 1, rel: 0, disablekb: 1 })
   document.body.append(frame)
   // 재생기가 준비될 때까지 듣고 있다고 알린다.
-  const knock = setInterval(() => { if (heard) clearInterval(knock); else tell({ event: 'listening' }) }, 250)
-  setTimeout(() => { if (!heard) { clearInterval(knock); send({ kind: 'error', code: -1 }) } }, 20000)
+  const knock = setInterval(() => { if (ready) clearInterval(knock); else tell({ event: 'listening' }) }, 250)
+  setTimeout(() => { if (!ready) { clearInterval(knock); send({ kind: 'error', code: -1 }) } }, 20000)
 }
