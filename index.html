@@ -1,0 +1,59 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; media-src blob:; connect-src https://i.ytimg.com; frame-src 'self'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1e1e1e"><meta name="robots" content="noindex"><link rel="icon" href="icon.png"><title>메리쥬빌레 플레이어</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="web.css">
+<main>
+  <div id="left"><div id="screen">
+    <div id="frame"><video id="video" playsinline disablepictureinpicture></video><canvas id="crisp" hidden></canvas><div id="tube" hidden></div></div><audio id="audio"></audio>
+    <div id="mark" hidden><span>눌러서 크게 보기</span></div>
+    <div id="pick" hidden><canvas id="still"></canvas><div id="lasso"></div></div>
+    <div id="empty"><svg viewBox="0 0 48 40" width="60"><rect x="2" y="2" width="44" height="36" rx="5"/><path d="M20 12v16l13-8z" class="fill"/></svg>
+      <b class="pc">녹화본을 여기로 끌어다 놓으세요</b><b class="phone">녹화본이나 유튜브를 열어 주세요</b><span>영상(mp4)과 녹음(m4a)을 함께 골라 주세요.<br><span class="pc">폴더를 통째로 끌어다 놓아도 돼요.<br></span>파일은 인터넷에 올라가지 않아요.</span><div class="more-ways"><button class="pickVideo">녹화본 열기</button><button id="pickTube2">유튜브 열기</button></div></div>
+    <div id="busy" hidden></div>
+    <button id="shut" class="shut" aria-label="영상 지우기" hidden><svg viewBox="0 0 24 24" width="14"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+    <p id="note" role="status"></p>
+  </div>
+  <div id="zoomBar" class="row" hidden><button id="whole" title="영상 전체로 돌아가기 (Esc)"><svg viewBox="0 0 24 24" width="15"><path d="M10 4v6H4M14 20v-6h6M10 10 3 3M14 14l7 7"/></svg>전체 보기</button><span id="cams"></span><i></i>
+    <label id="sharpBox" title="크게 본 화면의 글자와 윤곽을 또렷하게 다듬어요. 원래 안 찍힌 글자가 생기지는 않아요."><input id="sharp" type="checkbox">선명하게</label><button class="tune" title="화면이 어둡거나 흐릿할 때 밝기, 대비, 채도를 맞춰요. 파일은 바뀌지 않아요.">밝기·대비·채도</button></div>
+  <div id="tuneRow" hidden><label>밝기<input id="light" type="range" min="-100" max="100" step="5" value="0"><b></b></label><label>대비<input id="contrast" type="range" min="-100" max="100" step="5" value="0"><b></b></label><label>채도<input id="color" type="range" min="-100" max="100" step="5" value="0"><b></b></label><button id="tuneOff">처음대로</button></div></div>
+  <aside>
+    <header><h1>메리쥬빌레 플레이어</h1><button id="manual" title="사용 교본 보기"><svg viewBox="0 0 24 24" width="14"><path d="M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2v14"/></svg>교본</button><i></i><button class="pickVideo">녹화본 열기</button><button id="pickTube">유튜브 열기</button><button id="pickBook">엑셀 열기</button></header>
+    <div id="files" hidden><select id="clips" aria-label="녹화본"></select><div id="name"></div><div id="sound"></div><div id="camHint"></div><div id="tools"><button id="pickArea" title="캠을 못 찾았거나 한 부분만 보고 싶을 때, 마우스로 끌어 네모로 잡은 곳을 크게 봐요."></button><button class="tune" title="화면이 어둡거나 흐릿할 때 밝기, 대비, 채도를 맞춰요. 파일은 바뀌지 않아요.">밝기·대비·채도</button><button id="merge" title="소리 없는 영상과 녹음 파일을 합쳐서, 소리가 들어 있는 영상 하나를 새로 만들어요.">영상·녹음 합치기</button><button id="split" title="소리가 들어 있는 영상을 소리 없는 영상과 녹음 파일, 둘로 나눠 새로 만들어요.">영상·녹음 나누기</button></div></div>
+    <p id="message" role="status"></p>
+    <section id="noBook"><svg viewBox="0 0 48 40" width="50"><rect x="2" y="2" width="44" height="36" rx="4"/><path d="M2 13h44M2 25h44M18 13v25M32 13v25"/></svg><b>장부 엑셀을 열어 주세요</b><span>입력시각을 누르면 그 시각 20초 전 장면으로 옮겨 가요.</span></section>
+    <section id="book" hidden>
+      <div class="row"><div id="bookName"></div><i></i><button id="shutBook" class="shut" title="엑셀 지우기 (화면에서만 치워요. 파일은 그대로 있어요)" aria-label="엑셀 지우기"><svg viewBox="0 0 24 24" width="14"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+      <div class="row"><select id="sheets" aria-label="시트"></select><b id="sheetName"></b><i></i><input id="search" type="search" placeholder="이름, 메모 찾기" aria-label="이름, 메모 찾기" spellcheck="false"></div>
+      <div id="table" tabindex="0" aria-label="장부"><table><thead></thead><tbody></tbody></table></div>
+      <small>줄을 누르면 입력시각 20초 전부터 재생돼요. 회색 시각은 열어 둔 녹화본에 없는 시각이에요. 짧은 메모는 이 브라우저에만 저장돼요.</small>
+    </section>
+    <button id="shortcut" class="link" hidden>바탕화면 바로가기 만들기</button>
+  </aside>
+</main>
+<footer>
+  <div class="row"><span id="now">0:00:00</span><input id="bar" type="range" min="0" max="1" step="any" value="0" aria-label="재생 위치"><span id="length">0:00:00</span><button id="full"><svg viewBox="0 0 24 24" width="16"><path/></svg><span></span></button></div>
+  <div id="controls">
+    <div class="row"><span id="clock" title="화면 속 시계 시각"></span><button id="setClock"></button></div>
+    <div class="row center">
+      <button id="back" class="icon"><svg viewBox="0 0 32 32" width="30"><path d="M9 8.5A11 11 0 1 1 5 17"/><path d="M11.5 3.5 8.5 8.6l5 3.2"/><text x="16" y="21.5"></text></svg></button>
+      <button id="play" title="재생, 멈춤 (스페이스)"><svg viewBox="0 0 24 24" width="26"><path class="fill"/></svg></button>
+      <button id="ahead" class="icon"><svg viewBox="0 0 32 32" width="30"><path d="M23 8.5A11 11 0 1 0 27 17"/><path d="M20.5 3.5l3 5.1-5 3.2"/><text x="16" y="21.5"></text></svg></button>
+    </div>
+    <div class="row right">
+      <select id="step" title="화살표를 누를 때 옮겨 갈 시간" aria-label="이동"><option value="5">5초 이동</option><option value="10">10초 이동</option><option value="15">15초 이동</option><option value="20">20초 이동</option></select>
+      <select id="rate" title="재생 빠르기" aria-label="빠르기"><option value="0.5">0.5배</option><option value="1" selected>1배</option><option value="1.5">1.5배</option><option value="2">2배</option></select>
+      <svg viewBox="0 0 24 24" width="20" class="speaker"><path d="M4 9v6h4l5 4V5L8 9z" class="fill"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><input id="volume" type="range" min="0" max="1" step="0.01" value="1" title="소리 크기" aria-label="소리 크기">
+    </div>
+  </div>
+</footer>
+<div id="drop" hidden></div>
+<dialog id="clockBox"><form method="dialog"><h2>시계 맞추기</h2><p>지금 영상 아래쪽에 보이는 시각을 적어 주세요.</p>
+  <input id="clockText" class="large" placeholder="140523" aria-label="시각" autocomplete="off" spellcheck="false"><p id="clockHint"></p>
+  <label>날짜 <input id="clockDay" placeholder="2026-12-20" autocomplete="off" spellcheck="false"></label>
+  <div class="row right"><button type="button" class="cancel">취소</button><button id="clockOk" class="main">맞추기</button></div></form></dialog>
+<dialog id="askBox"><form method="dialog"><h2>이 부분을 확대할까요?</h2>
+  <div class="row right"><button type="button" class="cancel">다시 잡기</button><button id="askOk" class="main" value="ok">확대하기</button></div></form></dialog>
+<dialog id="tubeBox"><form method="dialog"><h2>유튜브 열기</h2><p>방송이나 끝난 방송의 주소를 붙여 넣어 주세요. ‘공개’나 ‘일부 공개’ 영상만 열 수 있어요.</p>
+  <p id="tubeNote"><b>⚠ 봐야할 영상의 설정에 들어가서 퍼가기 허용을 체크해주세요!</b><br>(교본에 유튜브 영상 열기 파트 참고)</p>
+  <input id="tubeText" placeholder="https://youtu.be/…" aria-label="유튜브 주소" autocomplete="off" spellcheck="false"><p id="tubeHint" class="warn"></p>
+  <div class="row right"><button type="button" class="cancel">취소</button><button id="tubeOk" class="main">열기</button></div></form></dialog>
+<dialog id="mixBox"><form method="dialog"><h2 id="mixTitle"></h2><p id="mixText"></p><ul id="mixTo"></ul><progress id="mixBar" max="1" hidden></progress><p id="mixHint"></p>
+  <div class="row right"><button type="button" id="mixNo"></button><button type="button" id="mixGo" class="main"></button></div></form></dialog>
+<script type="module" src="web.js"></script><script type="module" src="app.js"></script></html>
