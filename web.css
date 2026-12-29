@@ -59,3 +59,6 @@ button,select,input,#screen{touch-action:manipulation}
   body:not(.full) footer{flex-direction:row;align-items:center;gap:8px;padding:2px calc(10px + env(safe-area-inset-right)) calc(2px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}
   body:not(.full) footer>.row:first-child{flex:1}body:not(.full) #controls{display:flex;gap:8px;min-height:0}#clock{display:none}#play{width:54px;height:38px}
 }
+/* 눕힌 전체화면에서 캠 하나를 볼 때: 영상이 화면을 다 차지한다. 단추 줄이 보이는 동안에는 그 자리만큼 영상을 잘라서, 유튜브 화면 위에 덮지 않는다 */
+.fill footer{position:fixed;left:0;right:0;bottom:0;z-index:3;transition:none}.fill #screen{touch-action:none;cursor:grab}
+.fill:not(.idle) #screen{clip-path:inset(0 0 var(--foot,0) 0)}.fill.idle footer{pointer-events:none}

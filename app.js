@@ -435,7 +435,25 @@ const tubeShows = () => tube.state === 2 || (tube.state === 1 && performance.now
 /** 네모 올가미로 고르는 동안 보이는 부분(화면 전체를 1로 본 비율). 크게 본 채로 고르면 그 캠만 보인다. */
 const inView = () => (zoom !== null && camsNow()[zoom]) || { x: 0, y: 0, w: 1, h: 1 }
 /** 크게 볼 때 이 부분이 놓이는 자리 */
-function bigOf (p) { const b = fit(p.w * clip().w / (p.h * clip().h), $('screen').clientWidth, $('screen').clientHeight); for (const k of ['x', 'y', 'w', 'h']) b[k] = Math.round(b[k]); return b }
+const LYING = matchMedia('(max-height:500px) and (orientation:landscape)'), pans = {}
+const fills = () => full && zoom !== null && !!clip() && LYING.matches
+let hushed = false, dragged = false, grip = null // 눌러서 단추를 숨겼는지, 방금 민 것인지, 미는 중인 손가락
+function cover (ratio, w, h) {
+  const k = Math.max(w, h * ratio), b = { w: k, h: k / ratio }, at = pans[camsNow()[zoom]?.name] || { x: 0.5, y: 0.5 }, low = document.body.classList.contains('idle') ? h : h - document.querySelector('footer').offsetHeight
+  // at은 화면 가운데에 놓일 곳(캠 전체를 1로 본 비율). 단추가 보이는 동안에는 단추에 가린 아래쪽도 밀어 올려 볼 수 있다.
+  b.x = Math.min(0, Math.max(w - b.w, w / 2 - at.x * b.w)); b.y = Math.min(0, Math.max(low - b.h, h / 2 - at.y * b.h))
+  return b
+}
+$('screen').addEventListener('pointerdown', e => { dragged = false; grip = null; if (!fills() || !e.isPrimary || e.target.closest('button')) return; const b = bigOf(camsNow()[zoom]); grip = { id: e.pointerId, x: e.clientX, y: e.clientY, b } })
+addEventListener('pointermove', e => {
+  if (!grip || e.pointerId !== grip.id || !fills()) return
+  const x = e.clientX - grip.x, y = e.clientY - grip.y; if (!dragged && Math.hypot(x, y) < 8) return
+  dragged = true; const { b } = grip, w = $('screen').clientWidth, h = $('screen').clientHeight
+  pans[camsNow()[zoom].name] = { x: (w / 2 - b.x - x) / b.w, y: (h / 2 - b.y - y) / b.h }
+  const now = bigOf(camsNow()[zoom]); pans[camsNow()[zoom].name] = { x: (w / 2 - now.x) / now.w, y: (h / 2 - now.y) / now.h }; put($('frame'), now)
+})
+for (const type of ['pointerup', 'pointercancel']) addEventListener(type, e => { if (grip?.id === e.pointerId) grip = null })
+function bigOf (p) { const b = (fills() ? cover : fit)(p.w * clip().w / (p.h * clip().h), $('screen').clientWidth, $('screen').clientHeight); for (const k of ['x', 'y', 'w', 'h']) b[k] = Math.round(b[k]); return b }
 /** 지금 영상이 놓인 자리와, 전체 화면에서 이 캠이 놓이는 자리 */
 function picture () {
   if (zoom !== null) return bigOf(inView())
@@ -471,6 +489,7 @@ $('tuneOff').onclick = e => { e.currentTarget.blur(); resetTune() }
 for (const b of document.querySelectorAll('.tune')) b.onclick = () => { b.blur(); tuneOpen = !tuneOpen; drawTune(); place() }
 function place () {
   const c = clip(), on = zoom !== null && !!c, isTube = !!c?.tube
+  document.body.classList.toggle('fill', fills()); document.body.style.setProperty('--foot', document.querySelector('footer').offsetHeight + 'px')
   $('left').classList.toggle('zoom', on); $('zoomBar').hidden = !on; $('camHint').hidden = !c || (on && !isTube && !picking)
   const cams = camsNow(), names = cams.map(x => x.name)
   $('camHint').classList.toggle('on', picking)
@@ -585,13 +604,14 @@ $('screen').onmousemove = e => { const i = camAt(e); if (i !== hover) { hover = 
 $('screen').onmouseleave = () => { hover = null; drawMark() }
 $('screen').onclick = e => {
   if (e.target.closest('button') || !clip() || picking || justPicked) return
+  if (fills()) { if (!dragged) { hushed = true; draw() } return }
   if (zoom !== null) return zoomTo(null)
   const i = camAt(e)
   i === null ? toggle() : zoomTo(i)
 }
 $('whole').onclick = () => zoomTo(null)
 $('sharp').onchange = e => { sharp = e.target.checked; pc.setSharp(sharp); e.target.blur(); place() }
-new ResizeObserver(() => place()).observe($('screen'))
+const sizes = new ResizeObserver(() => place()); sizes.observe($('screen')); sizes.observe(document.querySelector('footer'))
 
 // ---------- 전체화면 ----------
 /** 장부를 감추고 영상만 크게 본다. 재생 막대는 화면 속 시계를 가리지 않게 영상 아래에 따로 두고, 가만히 있으면 숨긴다. */
@@ -617,7 +637,7 @@ function drawFull () {
   $('full').querySelector('span').textContent = full ? '전체화면 끝내기' : '전체화면'
   $('full').querySelector('path').setAttribute('d', full ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5')
 }
-const wake = () => { woke = performance.now(); document.body.classList.remove('idle') }
+const wake = () => { woke = performance.now(); hushed = false; document.body.classList.remove('idle') }
 addEventListener('pointermove', e => { const at = `${e.clientX} ${e.clientY}`; if (at !== mouse) { mouse = at; wake() } }, true)
 addEventListener('pointerdown', wake, true); addEventListener('keydown', wake, true)
 $('full').onclick = e => { e.currentTarget.blur(); setFull(!full) }
@@ -642,7 +662,7 @@ function draw () {
   const c = clip(), t = position()
   // 유튜브 화면 위에 막을 덮지 않고, 누른 것만 앱이 받는다. 준비 중이거나 광고가 나올 때는 유튜브가 받는다.
   $('tube').classList.toggle('quiet', zoom !== null || (!!c?.tube && canZoom()))
-  const now = `${zoom} ${index} ${c?.id} ${c?.cams?.length} ${c?.tube}`
+  const now = `${zoom} ${index} ${c?.id} ${c?.cams?.length} ${c?.tube} ${document.body.matches('.fill.idle')}`
   if (now !== placed) { placed = now; place() }
   if (document.activeElement !== $('bar') || !$('bar').matches(':active')) { $('bar').max = Math.max(1, c?.length || 1); $('bar').value = t }
   fill($('bar'))
@@ -652,7 +672,7 @@ function draw () {
   set($('setClock'), 'textContent', c?.start == null ? '시계 맞추기' : '시계 다시 맞추기')
   const on = playing(), d = on ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M7 4v16l13-8z', path = $('play').querySelector('path')
   if (path.getAttribute('d') !== d) { path.setAttribute('d', d); $('play').setAttribute('aria-label', on ? '멈춤' : '재생') }
-  document.body.classList.toggle('idle', full && on && performance.now() - woke > 3000 && !$('drop').checkVisibility())
+  document.body.classList.toggle('idle', full && (hushed || (on && performance.now() - woke > 3000)) && !$('drop').checkVisibility())
   $('whole').hidden = zoom === null
   for (const id of ['bar', 'back', 'play', 'ahead', 'step', 'rate', 'volume', 'full']) set($(id), 'disabled', !c)
   if (sheet) color()
