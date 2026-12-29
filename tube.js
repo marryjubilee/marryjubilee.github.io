@@ -1,6 +1,7 @@
 // 유튜브의 공식 삽입 재생기(youtube.com/embed)를 띄우고, 유튜브가 정한 메시지로만 조종한다.
 // 유튜브의 스크립트를 이 사이트 안에서 실행하지 않으므로, 유튜브 쪽에서는 장부나 녹화본을 볼 수 없다.
-const YT = 'https://www.youtube.com', id = new URLSearchParams(location.search).get('v')
+// 영상 번호는 # 뒤로 받는다. # 뒤는 서버로 보내지지 않는다. (?v=는 예전 화면이 저장된 브라우저를 위해 남겨 둔 것)
+const YT = 'https://www.youtube.com', id = location.hash.slice(1) || new URLSearchParams(location.search).get('v')
 const send = m => parent.postMessage(m, location.origin)
 const now = { time: 0, length: 0, state: -1, title: '' }
 let frame = null, ready = false

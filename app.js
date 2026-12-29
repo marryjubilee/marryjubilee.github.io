@@ -46,7 +46,7 @@ const back = () => seek(position() - step), ahead = () => seek(position() + step
 function closeTube () { tube.frame?.remove(); tube.frame = null; tube.playing = false; tube.time = 0; tube.goal = null; tube.state = -1; tube.back = null; tube.dead = 0; $('tube').hidden = true }
 function openTube (id) {
   const f = tube.frame = document.createElement('iframe')
-  f.allow = 'autoplay; encrypted-media'; f.title = '유튜브'; f.src = 'tube.html?v=' + id
+  f.allow = 'autoplay; encrypted-media'; f.title = '유튜브'; f.src = 'tube.html?2#' + id
   $('tube').append(f); $('tube').hidden = false
 }
 /** 유튜브 화면이 저절로 꺼지면 회색 화면으로 두지 않고, 보던 곳에서 다시 연다. */
