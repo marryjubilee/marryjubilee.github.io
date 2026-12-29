@@ -437,22 +437,35 @@ const inView = () => (zoom !== null && camsNow()[zoom]) || { x: 0, y: 0, w: 1, h
 /** 크게 볼 때 이 부분이 놓이는 자리 */
 const LYING = matchMedia('(max-height:500px) and (orientation:landscape)'), pans = {}
 const fills = () => full && zoom !== null && !!clip() && LYING.matches
-let hushed = false, dragged = false, grip = null // 눌러서 단추를 숨겼는지, 방금 민 것인지, 미는 중인 손가락
+let hushed = false, dragged = false, grip = null, pinch = null // 눌러서 단추를 숨겼는지, 방금 민 것인지, 미는 중인 손가락, 크기를 맞추는 중인 두 손가락
+const SNUG = 0.35, touches = new Map() // 0이면 캠 전체가 보이고, 1이면 화면을 꽉 채운다
+let snug = SNUG; try { const v = parseFloat(localStorage.getItem('snug')); if (v >= 0 && v <= 1) snug = v } catch {}
 function cover (ratio, w, h) {
-  const k = Math.max(w, h * ratio), b = { w: k, h: k / ratio }, at = pans[camsNow()[zoom]?.name] || { x: 0.5, y: 0.5 }, low = document.body.classList.contains('idle') ? h : h - document.querySelector('footer').offsetHeight
+  const small = Math.min(w, h * ratio), k = small + (Math.max(w, h * ratio) - small) * snug, b = { w: k, h: k / ratio }, at = pans[camsNow()[zoom]?.name] || { x: 0.5, y: 0.5 }, low = document.body.classList.contains('idle') ? h : h - document.querySelector('footer').offsetHeight
   // at은 화면 가운데에 놓일 곳(캠 전체를 1로 본 비율). 단추가 보이는 동안에는 단추에 가린 아래쪽도 밀어 올려 볼 수 있다.
-  b.x = Math.min(0, Math.max(w - b.w, w / 2 - at.x * b.w)); b.y = Math.min(0, Math.max(low - b.h, h / 2 - at.y * b.h))
+  const right = Math.max(0, (w - b.w) / 2), down = Math.max(0, (h - b.h) / 2)
+  b.x = Math.min(right, Math.max(Math.min(right, w - b.w), w / 2 - at.x * b.w)); b.y = Math.min(down, Math.max(Math.min(down, low - b.h), h / 2 - at.y * b.h))
   return b
 }
-$('screen').addEventListener('pointerdown', e => { dragged = false; grip = null; if (!fills() || !e.isPrimary || e.target.closest('button')) return; const b = bigOf(camsNow()[zoom]); grip = { id: e.pointerId, x: e.clientX, y: e.clientY, b } })
+$('screen').addEventListener('pointerdown', e => {
+  if (e.isPrimary) { dragged = false; touches.clear(); pinch = null } grip = null; if (!fills() || e.target.closest('button')) return
+  touches.set(e.pointerId, e); if (touches.size === 2) { const [a, z] = [...touches.values()]; dragged = true; pinch = { far: Math.hypot(a.clientX - z.clientX, a.clientY - z.clientY) || 1, w: bigOf(camsNow()[zoom]).w } }
+  if (!e.isPrimary) return
+  const b = bigOf(camsNow()[zoom]); grip = { id: e.pointerId, x: e.clientX, y: e.clientY, b }
+})
 addEventListener('pointermove', e => {
+  if (touches.has(e.pointerId)) touches.set(e.pointerId, e)
+  if (pinch && touches.size === 2 && fills()) {
+    const [a, z] = [...touches.values()], c = camsNow()[zoom], ratio = c.w * clip().w / (c.h * clip().h), w = $('screen').clientWidth, h = $('screen').clientHeight, small = Math.min(w, h * ratio), large = Math.max(w, h * ratio)
+    snug = Math.min(1, Math.max(0, (pinch.w * Math.hypot(a.clientX - z.clientX, a.clientY - z.clientY) / pinch.far - small) / (large - small || 1))); return place()
+  }
   if (!grip || e.pointerId !== grip.id || !fills()) return
   const x = e.clientX - grip.x, y = e.clientY - grip.y; if (!dragged && Math.hypot(x, y) < 8) return
   dragged = true; const { b } = grip, w = $('screen').clientWidth, h = $('screen').clientHeight
   pans[camsNow()[zoom].name] = { x: (w / 2 - b.x - x) / b.w, y: (h / 2 - b.y - y) / b.h }
   const now = bigOf(camsNow()[zoom]); pans[camsNow()[zoom].name] = { x: (w / 2 - now.x) / now.w, y: (h / 2 - now.y) / now.h }; put($('frame'), now)
 })
-for (const type of ['pointerup', 'pointercancel']) addEventListener(type, e => { if (grip?.id === e.pointerId) grip = null })
+for (const type of ['pointerup', 'pointercancel']) addEventListener(type, e => { if (grip?.id === e.pointerId) grip = null; if (touches.delete(e.pointerId) && pinch) { pinch = null; grip = null; resized = performance.now(); try { localStorage.setItem('snug', snug.toFixed(3)) } catch {} } })
 function bigOf (p) { const b = (fills() ? cover : fit)(p.w * clip().w / (p.h * clip().h), $('screen').clientWidth, $('screen').clientHeight); for (const k of ['x', 'y', 'w', 'h']) b[k] = Math.round(b[k]); return b }
 /** 지금 영상이 놓인 자리와, 전체 화면에서 이 캠이 놓이는 자리 */
 function picture () {
