@@ -2,6 +2,10 @@
 // 고른 파일은 이 컴퓨터의 브라우저 안에서만 읽는다. 어디에도 올리거나 보내지 않는다.
 import { merge, split, RemuxError } from './remux.js'
 
+// 홈 화면 앱(manifest.json)의 범위는 /index.html 하나뿐이다. 같은 사이트의 접수 페이지(/reception/)와 겹치지 않게 하려는 것이다.
+// 안드로이드에서 주소 끝이 /이면 범위 안의 같은 화면인 index.html로 바꿔 적는다.
+if (/Android/.test(navigator.userAgent) && location.pathname === '/') history.replaceState(null, '', '/index.html' + location.search)
+
 // ---------- 설정: 화살표로 옮겨 갈 초와 ‘선명하게’만 기억한다 ----------
 const STEPS = [5, 10, 15, 20]
 const read = (key, or) => { try { return JSON.parse(localStorage.getItem(key)) ?? or } catch { return or } }
