@@ -20,7 +20,7 @@
     <section id="noBook"><svg viewBox="0 0 48 40" width="50"><rect x="2" y="2" width="44" height="36" rx="4"/><path d="M2 13h44M2 25h44M18 13v25M32 13v25"/></svg><b>장부 엑셀을 열어 주세요</b><span>입력시각을 누르면 그 시각 20초 전 장면으로 옮겨 가요.</span></section>
     <section id="book" hidden>
       <div class="row"><div id="bookName"></div><i></i><button id="shutBook" class="shut" title="엑셀 지우기 (화면에서만 치워요. 파일은 그대로 있어요)" aria-label="엑셀 지우기"><svg viewBox="0 0 24 24" width="14"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
-      <div class="row"><select id="sheets" aria-label="시트"></select><b id="sheetName"></b><i></i><input id="search" type="search" placeholder="이름, 메모 찾기" aria-label="이름, 메모 찾기" spellcheck="false"></div>
+      <div class="row"><b id="bookDay" hidden></b><select id="sheets" aria-label="시트"></select><b id="sheetName"></b><i></i><input id="search" type="search" placeholder="이름, 메모 찾기" aria-label="이름, 메모 찾기" spellcheck="false"></div>
       <div id="table" tabindex="0" aria-label="장부"><table><thead></thead><tbody></tbody></table></div>
       <small>줄을 누르면 입력시각 20초 전부터 재생돼요. 회색 시각은 열어 둔 녹화본에 없는 시각이에요. 짧은 메모는 이 브라우저에만 저장돼요.</small>
     </section>

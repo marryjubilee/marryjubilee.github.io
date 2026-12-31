@@ -5,6 +5,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
 #tuneRow input::-moz-range-track{background:linear-gradient(to right,#4a4a4a var(--a,50%),#d9445c var(--a,50%) var(--b,50%),#4a4a4a var(--b,50%))}
 dialog{max-width:calc(100vw - 24px)}
 button,select,input,#screen{touch-action:manipulation}
+#bookDay{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
 #empty .more-ways{display:flex;gap:8px}.phone{display:none}
 /* 손가락으로 쓰는 기기에는 ‘마우스를 올린 자리’가 없다 */
 @media(hover:none){#mark{display:none}button:hover:not(:disabled){background:#333}.main:hover:not(:disabled){background:#1677e6}#manual:hover,#play:hover:not(:disabled),#cams .on:hover,.tune.on:hover{background:#9e1b34}tbody tr:hover{background:#242424}tbody tr:nth-child(even):hover{background:#2c2c2c}tbody tr.picked:hover{background:#555}}
@@ -15,7 +16,7 @@ button,select,input,#screen{touch-action:manipulation}
   body{font-size:15px;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:#d9445c33;overscroll-behavior:none}
   button,select{min-height:38px}input:not([type=range],[type=checkbox]),select{font-size:16px}
   header{gap:6px;padding:0}header h1,header i{display:none}header button,#manual{flex:1 1 auto;margin:0;padding:0 6px;font-size:14px;white-space:nowrap;justify-content:center}
-  #bookName,#sheetName,#book small,#book .row i,#name,#sound:not(.warn),.speaker,#volume{display:none}
+  #bookName,#bookDay,#sheetName,#book small,#book .row i,#name,#sound:not(.warn),.speaker,#volume{display:none}
   #files,#book{border:0}#files select{margin:0}#files #tools{margin:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#files #tools button{flex:none;min-height:34px;padding:0 10px;font-size:13px}
   #camHint,#sound,#message{font-size:13px}#files #camHint{white-space:normal}
   /* 장부: 시트 고르기, 찾기, 닫기를 한 줄에 두고 나머지는 모두 표에 준다 */
