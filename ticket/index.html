@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-title" content="메쥬 식권접수">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
-<link rel="stylesheet" href="style.css?v=3">
-<script src="xlsx.js" defer></script><script src="app.js?v=3" defer></script>
+<link rel="stylesheet" href="style.css?v=4">
+<script src="xlsx.js" defer></script><script src="app.js?v=4" defer></script>
 </head><body>
 <header>
 <div class="row"><div class="brand"><img src="icon-180.png" alt="" width="48" height="48"><h1>메쥬 식권접수</h1></div><nav><a href="manual.html">사용법</a><button id="set">식권 설정</button></nav></div>
@@ -25,7 +25,7 @@
 <button id="ok">확인</button>
 </section>
 <section>
-<h2>남은 식권</h2>
+<div class="row"><h2>남은 식권</h2><button id="more">추가 식권 받기</button></div>
 <div id="left"><div id="la"><h3>대인</h3><b></b><p></p></div><div id="lc"><h3>소인</h3><b></b><p></p></div></div>
 </section>
 <section>
@@ -41,10 +41,16 @@
 </section>
 
 <dialog id="sd"><form method="dialog" id="sf"><h2 id="st">식권 설정</h2><p class="hint" id="sh"></p>
-<fieldset><legend>대인</legend><label>받은 장수<input id="an" type="number" inputmode="numeric" min="0" max="99999" step="1" placeholder="예: 150"></label><label>시작 번호<input id="as" type="number" inputmode="numeric" min="0" max="999999" step="1"></label><p id="ap"></p></fieldset>
-<fieldset><legend>소인</legend><label>받은 장수<input id="cn" type="number" inputmode="numeric" min="0" max="99999" step="1" placeholder="예: 20"></label><label>시작 번호<input id="cs" type="number" inputmode="numeric" min="0" max="999999" step="1"></label><p id="cp"></p></fieldset>
+<fieldset><legend>대인</legend><label>받은 장수<input id="an" type="number" inputmode="numeric" min="0" max="99999" step="1" placeholder="예: 150"></label><label>시작 번호<input id="as" type="number" inputmode="numeric" min="0" max="999999" step="1"></label><div class="extra" id="exa"></div><p id="ap"></p></fieldset>
+<fieldset><legend>소인</legend><label>받은 장수<input id="cn" type="number" inputmode="numeric" min="0" max="99999" step="1" placeholder="예: 20"></label><label>시작 번호<input id="cs" type="number" inputmode="numeric" min="0" max="999999" step="1"></label><div class="extra" id="exc"></div><p id="cp"></p></fieldset>
 <p class="err" id="se" role="alert"></p>
 <div class="act"><button class="main" id="ss">저장</button><button type="button" id="sx">닫기</button><button type="button" id="sn">새 행사 시작</button></div></form></dialog>
+
+<dialog id="md"><form method="dialog" id="mf"><h2>추가 식권 받기</h2><p class="hint">더 받은 장수와 그 묶음의 첫 번호를 적으세요. 지금 식권을 다 쓰면 이어서 셉니다.</p>
+<fieldset><legend>대인</legend><label>추가 장수<input id="man" type="number" inputmode="numeric" min="0" max="99999" step="1" placeholder="예: 30"></label><label>시작 번호<input id="mas" type="number" inputmode="numeric" min="0" max="999999" step="1"></label><p id="map"></p></fieldset>
+<fieldset><legend>소인</legend><label>추가 장수<input id="mcn" type="number" inputmode="numeric" min="0" max="99999" step="1" placeholder="예: 10"></label><label>시작 번호<input id="mcs" type="number" inputmode="numeric" min="0" max="999999" step="1"></label><p id="mcp"></p></fieldset>
+<p class="err" id="me" role="alert"></p>
+<div class="act"><button class="main">추가</button><button type="button" id="mx">닫기</button></div></form></dialog>
 
 <dialog id="rd"><form method="dialog" id="rf"><h2>기록 수정</h2><p id="rt"></p>
 <label>짧은 메모<input id="rm" maxlength="30" placeholder="예: 신부측 단체" autocomplete="off" enterkeyhint="done"></label>
