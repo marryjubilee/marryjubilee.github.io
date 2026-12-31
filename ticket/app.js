@@ -151,7 +151,8 @@ $('copy').onclick=async()=>{
 // 같은 브라우저의 다른 탭에서 바뀌면 따라간다. 안 그러면 나중에 저장한 탭이 앞의 기록을 지운다
 addEventListener('storage',e=>{if(e.key&&!e.key.startsWith('ticket:'))return;ses=load('ses',[]);rows=load('rows',{});const s=now();for(const k of K)pend[k]=s?Math.max(0,Math.min(pend[k],s[k].n-used(s,k))):0;draw()});
 draw();if(!now())openSet(true);
-const tick=()=>{$('clock').textContent=hms(Date.now())};tick();setInterval(tick,250);
+// 주아체는 1만 폭이 좁아 시계가 매초 흔들린다. 숫자마다 같은 폭의 칸에 넣는다
+const tick=()=>{const t=hms(Date.now());if($('clock').textContent!==t)$('clock').replaceChildren(...[...t].map(x=>x===':'?x:Object.assign(document.createElement('i'),{textContent:x})))};tick();setInterval(tick,250);
 let today=ymd(Date.now());setInterval(()=>{if(ymd(Date.now())!==today){today=ymd(Date.now());draw()}},5000);
 let wl;const wake=async()=>{try{if(!wl||wl.released)wl=await navigator.wakeLock.request('screen')}catch{}};
 addEventListener('pointerdown',()=>{wake();try{if($('snd').checked){ac??=new AudioContext();if(ac.state!=='running')ac.resume()}}catch{}});
