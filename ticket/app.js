@@ -9,7 +9,7 @@ const keep=(k,v)=>{try{localStorage.setItem('ticket:'+k,JSON.stringify(v));local
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 // ses: 행사 목록(마지막이 지금 행사) {id, t:만든 시각, a:{n:받은 장수, s:시작 번호}, c:{…}}
-// rows: 기록 id -> {t:시각, e:행사 id, a:대인 장수, c:소인 장수}. 번호는 저장하지 않고 늘 앞에서부터 다시 센다
+// rows: 기록 id -> {t:시각, e:행사 id, a:대인 장수, c:소인 장수, m:짧은 메모(없을 수 있음)}. 번호는 저장하지 않고 늘 앞에서부터 다시 센다
 let ses=load('ses',[]),rows=load('rows',{}),view='',editRow='',making=false;
 const T={a:'대인',c:'소인'},K=['a','c'],pend={a:0,c:0};
 const now=()=>ses[ses.length-1],seen=()=>ses.find(s=>s.id===view)||now();
@@ -51,7 +51,7 @@ function draw(){
   for(const b of['xls','copy','clear'])$(b).disabled=!r.length;$('undo').disabled=!lastT;
   $('log').replaceChildren(...r.slice(-200).reverse().map(x=>{
     const li=document.createElement('li'),b=document.createElement('button'),el=(t,c,cl='')=>Object.assign(document.createElement(t),{textContent:c,className:cl});
-    b.append(el('b',hms(x.t)),el('span',count(x)),el('small',x.i+'번째'),el('small',nos(x),'no'));b.onclick=()=>openRow(x.id);li.append(b);return li}));
+    b.append(el('b',hms(x.t)),el('span',count(x)),el('small',x.i+'번째'),el('small',nos(x),'no'));if(x.m)b.append(el('small',x.m,'memo'));b.onclick=()=>openRow(x.id);li.append(b);return li}));
   if(r.length>200)$('log').append(Object.assign(document.createElement('li'),{className:'hint',textContent:'최근 200건만 표시합니다. 엑셀에는 모두 들어갑니다.'}));
   $('sync').textContent=localOk?'기록은 이 기기의 브라우저에만 저장되며 다른 기기와 합쳐지지 않습니다. 방문 기록을 지우면 사라질 수 있으니 행사가 끝나면 엑셀로 저장해 두세요.':'이 브라우저에 저장할 수 없습니다. 닫기 전에 엑셀로 저장하세요.';
 }
@@ -107,17 +107,15 @@ $('sf').onsubmit=e=>{
   $('sd').close();save()};
 $('set').onclick=()=>openSet(false);$('sn').onclick=$('oldnew').onclick=()=>openSet(true);$('sx').onclick=()=>$('sd').close();
 
-let rt0='';
-function openRow(id){const v=rows[id];if(!v)return;editRow=id;$('rt').value=rt0=ymd(v.t)+'T'+hms(v.t);$('ra').value=v.a;$('rc').value=v.c;$('re').textContent='';$('rd').showModal()}
+function openRow(id){const v=rows[id];if(!v)return;editRow=id;$('rt').textContent=ymd(v.t)+' '+hms(v.t);$('rm').value=v.m||'';$('ra').value=v.a;$('rc').value=v.c;$('re').textContent='';$('rd').showModal()}
 $('rx').onclick=()=>$('rd').close();
 $('rf').onsubmit=e=>{
   e.preventDefault();const v=rows[editRow],s=v&&ses.find(x=>x.id===v.e),err=t=>{$('re').textContent=t};if(!s)return $('rd').close();
-  const n={a:int('ra',0),c:int('rc',0)},t=$('rt').value===rt0?v.t:new Date($('rt').value).getTime();
-  if(!t)return err('시각을 적어 주세요.');
+  const n={a:int('ra',0),c:int('rc',0)},m=$('rm').value.replace(/\s+/g,' ').trim();
   for(const k of K){if(Number.isNaN(n[k]))return err(T[k]+' 칸에는 숫자만 적어 주세요.');
     const max=s[k].n-used(s,k)+v[k]-(s===now()?pend[k]:0);if(n[k]>max)return err(T[k]+' 식권이 모자랍니다. '+max+'장까지 적을 수 있습니다.')}
   if(!n.a&&!n.c)return err('둘 다 0장이면 기록 삭제를 눌러 주세요.');
-  rows[editRow]={...v,...n,t};$('rd').close();save();say('수정했습니다.')};
+  rows[editRow]={...v,...n,m};$('rd').close();save();say('저장했습니다.')};
 $('rr').onclick=()=>{delete rows[editRow];$('rd').close();save();say('기록을 삭제했습니다.')};
 $('undo').onclick=()=>{const l=live(now()).pop();if(!l)return;delete rows[l[0]];view=now().id;save();say(count(l[1])+' · '+hms(l[1].t)+' 기록을 취소했습니다.');tell('마지막 기록을 취소했습니다')};
 $('clear').onclick=()=>{$('ct').textContent='지금 보이는 기록 '+live(seen()).length+'건을 삭제합니다. 되돌릴 수 없으니 먼저 엑셀로 저장해 두세요.';$('cd').showModal()};
@@ -126,12 +124,12 @@ $('cy').onclick=()=>{const s=seen();for(const[id]of live(s))delete rows[id];if(s
 $('view').onchange=e=>{view=e.target.value;e.target.blur();draw();say('')};
 $('snd').checked=load('snd',true);$('snd').onchange=e=>{keep('snd',e.target.checked);e.target.blur();beep()};
 
-const HEAD=['번호','입력시각','대인','소인','대인 번호','소인 번호'];
+const HEAD=['번호','입력시각','대인','소인','대인 번호','소인 번호','메모'];
 function book(){
   const s=seen(),r=numbered(s),ser=t=>(Math.floor(t/1000)*1000-new Date(t).getTimezoneOffset()*6e4)/864e5+25569;
   const N=(v,z)=>({t:'n',v,z}),S=v=>({t:'s',v:String(v)}),wb=XLSX.utils.book_new();
-  const ws=XLSX.utils.aoa_to_sheet([HEAD.map(S),...r.map(x=>[N(x.i),N(ser(x.t),'yyyy-mm-dd hh:mm:ss'),N(x.a),N(x.c),S(x.no.a),S(x.no.c)])]);
-  ws['!cols']=[7,20,7,7,16,16].map(wch=>({wch}));ws['!autofilter']={ref:'A1:F'+(r.length+1)};
+  const ws=XLSX.utils.aoa_to_sheet([HEAD.map(S),...r.map(x=>[N(x.i),N(ser(x.t),'yyyy-mm-dd hh:mm:ss'),N(x.a),N(x.c),S(x.no.a),S(x.no.c),S(x.m||'')])]);
+  ws['!cols']=[7,20,7,7,16,16,24].map(wch=>({wch}));ws['!autofilter']={ref:'A1:G'+(r.length+1)};
   XLSX.utils.book_append_sheet(wb,ws,'기록');
   const w2=XLSX.utils.aoa_to_sheet([['구분','받은 장수','받은 번호','나간 장수','나간 번호','남은 장수','남은 번호'].map(S),
     ...K.map(k=>{const{n,s:b}=s[k],u=used(s,k);return[S(T[k]),N(n),S(span(b,n)),N(u),S(span(b,u)),N(n-u),S(span(b+u,n-u))]})]);
@@ -145,7 +143,7 @@ $('xls').onclick=async()=>{
     try{await navigator.share({files:[f]});return say('엑셀 파일을 내보냈습니다.')}catch(x){if(x.name==='AbortError')return say('저장을 취소했습니다.')}}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);say('엑셀 파일을 내려받았습니다.')};
 $('copy').onclick=async()=>{
-  const t=[HEAD.join('\t'),...numbered(seen()).map(x=>[x.i,ymd(x.t)+' '+hms(x.t),x.a,x.c,x.no.a,x.no.c].join('\t'))].join('\n');
+  const t=[HEAD.join('\t'),...numbered(seen()).map(x=>[x.i,ymd(x.t)+' '+hms(x.t),x.a,x.c,x.no.a,x.no.c,x.m||''].join('\t'))].join('\n');
   try{await navigator.clipboard.writeText(t);say('복사했습니다. 엑셀에 붙여넣으세요.')}catch{say('복사하지 못했습니다.')}};
 
 // 같은 브라우저의 다른 탭에서 바뀌면 따라간다. 안 그러면 나중에 저장한 탭이 앞의 기록을 지운다

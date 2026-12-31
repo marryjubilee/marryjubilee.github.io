@@ -41,7 +41,7 @@ header{background:linear-gradient(#c4457a,#8f2452);color:#fff;text-align:center;
 #view{max-width:62%}#sum{margin-top:10px}
 #log{list-style:none;padding:0;margin-block:14px 0}
 #log button{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 14px;align-items:baseline;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 2px;background:none}
-#log b{min-width:4.4em;font-size:20px;color:var(--cap);font-variant-numeric:tabular-nums}#log span{font-weight:600}#log small{font-size:14px;color:var(--sub)}#log .no{grid-column:2/4}
+#log b{min-width:4.4em;font-size:20px;color:var(--cap);font-variant-numeric:tabular-nums}#log span{font-weight:600}#log small{font-size:14px;color:var(--sub)}#log .no,#log .memo{grid-column:2/4}#log .memo{font-size:16px;color:var(--cap);overflow-wrap:anywhere}
 #empty{padding:28px 0;color:var(--sub)}
 .act{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.act .main{flex:1 1 200px}
 #msg{min-height:24px;margin-top:10px;font-size:15px}
@@ -51,5 +51,6 @@ dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);width:m
 dialog::backdrop{background:#000a}dialog label{display:block;margin-top:14px;font-size:14px}dialog input{width:100%;margin-top:4px;font-size:18px;background:var(--card)}
 dialog .act button{flex:1 1 auto}dialog .act .main{flex:1 1 100%}
 fieldset{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;border:1px solid var(--line);border-radius:12px;margin:14px 0 0;padding:0 14px 12px}legend{font-weight:700;padding-inline:6px}fieldset label{margin-top:4px}fieldset p{grid-column:1/3;margin-top:8px;font-size:15px;font-weight:600;color:var(--cap)}
+#rt{margin-top:8px;color:var(--sub)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
