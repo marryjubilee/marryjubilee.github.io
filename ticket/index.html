@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>메쥬 식권접수</title>
+<meta property="og:type" content="website"><meta property="og:title" content="메쥬 식권접수"><meta property="og:description" content="식권이 나간 장수와 시각, 남은 번호를 기록합니다"><meta property="og:image" content="https://marryjubilee.github.io/ticket/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="600">
+<link rel="icon" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#c4457a">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="메쥬 식권접수">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="xlsx.js" defer></script><script src="app.js" defer></script>
+</head><body>
+<header>
+<div class="row"><div class="brand"><img src="icon-180.png" alt="" width="48" height="48"><h1>메쥬 식권접수</h1></div><button id="set">식권 설정</button></div>
+<p id="clock">00:00:00</p>
+<p id="last" aria-live="polite">장수만큼 누르고 확인을 누르세요</p>
+</header>
+<section id="pad">
+<div id="old" hidden><p></p><button id="oldnew">새 행사 시작</button></div>
+<div id="keys">
+<div><button class="cap" id="ka"><span>대인</span><b>0</b><small></small></button><button class="minus" id="ma" aria-label="대인 하나 빼기">하나 빼기</button></div>
+<div><button class="cap" id="kc"><span>소인</span><b>0</b><small></small></button><button class="minus" id="mc" aria-label="소인 하나 빼기">하나 빼기</button></div>
+</div>
+<button id="ok">확인</button>
+</section>
+<section>
+<h2>남은 식권</h2>
+<div id="left"><div id="la"><h3>대인</h3><b></b><p></p></div><div id="lc"><h3>소인</h3><b></b><p></p></div></div>
+</section>
+<section>
+<div class="row"><h2>기록 <span id="n"></span></h2><select id="view" aria-label="볼 행사"></select></div>
+<p id="sum"></p>
+<div class="act"><button class="main" id="xls">엑셀로 저장</button><button id="copy">표 복사</button><button id="undo">마지막 기록 취소</button></div>
+<p id="msg" role="status"></p>
+<ul id="log"></ul><p id="empty"></p>
+<div class="row" style="margin-top:14px"><label class="chk"><input type="checkbox" id="snd"> 기록할 때 소리</label><button id="clear" class="red">보이는 기록 모두 삭제</button></div>
+<p class="hint">외장 키보드에서는 1번 키가 대인, 2번 키가 소인, 엔터가 확인입니다.</p>
+<p class="hint" id="sync"></p>
+</section>
+
+<dialog id="sd"><form method="dialog" id="sf"><h2 id="st">식권 설정</h2><p class="hint" id="sh"></p>
+<fieldset><legend>대인</legend><label>받은 장수<input id="an" type="number" inputmode="numeric" min="0" max="99999" step="1" placeholder="예: 150"></label><label>시작 번호<input id="as" type="number" inputmode="numeric" min="0" max="999999" step="1"></label><p id="ap"></p></fieldset>
+<fieldset><legend>소인</legend><label>받은 장수<input id="cn" type="number" inputmode="numeric" min="0" max="99999" step="1" placeholder="예: 20"></label><label>시작 번호<input id="cs" type="number" inputmode="numeric" min="0" max="999999" step="1"></label><p id="cp"></p></fieldset>
+<p class="err" id="se" role="alert"></p>
+<div class="act"><button class="main" id="ss">저장</button><button type="button" id="sx">닫기</button><button type="button" id="sn">새 행사 시작</button></div></form></dialog>
+
+<dialog id="rd"><form method="dialog" id="rf"><h2>기록 수정</h2>
+<label>시각<input id="rt" type="datetime-local" step="1"></label>
+<div class="two"><label>대인 장수<input id="ra" type="number" inputmode="numeric" min="0" step="1"></label><label>소인 장수<input id="rc" type="number" inputmode="numeric" min="0" step="1"></label></div>
+<p class="hint">장수를 고치거나 기록을 삭제하면 그 뒤 기록의 번호도 다시 매겨집니다.</p>
+<p class="err" id="re" role="alert"></p>
+<div class="act"><button class="main" id="rs">저장</button><button type="button" id="rx">닫기</button><button type="button" id="rr" class="red">기록 삭제</button></div></form></dialog>
+
+<dialog id="cd"><h2>모두 삭제할까요?</h2><p id="ct" style="margin-top:10px"></p><div class="act"><button id="cy" class="red">삭제</button><button class="main" id="cx">그대로 두기</button></div></dialog>
+</body></html>
