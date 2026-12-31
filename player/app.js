@@ -194,10 +194,14 @@ function memoCell (r) {
   i.onkeydown = e => { if (e.isComposing) return; if (e.key === 'Escape') i.value = old; if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); i.blur() } }
   td.append(i); return td
 }
+/** 스마트폰에서 장부가 모두 같은 날이면 날짜를 빼고 시각만 보여 줘서 자리를 아낀다. */
+const oneDay = rows => new Set(rows.filter(r => r.stamp).map(r => [r.stamp.year, r.stamp.month, r.stamp.day].join())).size === 1
+const timeOnly = text => text.replace(/^.*?(?=(?:오전|오후|AM|PM)?\s*\d{1,2}:\d{2})/i, '').trim()
 /** 글자 칸. 다섯 글자가 넘으면 앞부분만 보여 주고, … 단추를 누르면 펼친다. 찾는 말이 감춰진 곳에 있으면 펼쳐서 보여 준다. */
-function textCell (r, i, whole, word) {
+function textCell (r, i, whole, word, clockOnly) {
   const td = document.createElement('td'), text = r.cells[i], bond = isBond(sheet.columns[i]), short = whole ? null : brief(text, bond ? 2 : undefined), id = r.id + '/' + i
   td.title = text; if (bond) td.className = 'bond'
+  if (clockOnly) { td.textContent = timeOnly(text); return td }
   if (short === null) { td.textContent = text; return td }
   const hidden = word && text.toLowerCase().includes(word) && !short.toLowerCase().includes(word), b = document.createElement('button')
   b.type = 'button'; b.tabIndex = -1
@@ -214,10 +218,10 @@ addEventListener('beforeunload', () => document.activeElement?.blur()) // 쓰던
 function drawRows () {
   const word = $('search').value.trim().toLowerCase()
   shown = word ? sheet.rows.filter(r => [r.memo, ...r.cells].some(c => c.toLowerCase().includes(word))) : sheet.rows
-  const at = numberAt(sheet.columns)
+  const at = numberAt(sheet.columns), short = PHONE.matches && oneDay(sheet.rows)
   $('table').querySelector('tbody').replaceChildren(...shown.map(r => {
     const tr = document.createElement('tr')
-    r.cells.forEach((_t, i) => tr.append(textCell(r, i, !i || i === at, word)))
+    r.cells.forEach((_t, i) => tr.append(textCell(r, i, !i || i === at, word, !i && short && r.stamp)))
     if (at) tr.children[at].className = 'no'
     ;(PHONE.matches ? tr.lastChild : tr.children[at]).after(memoCell(r))
     tr.classList.toggle('picked', r === picked)
