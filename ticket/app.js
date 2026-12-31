@@ -23,7 +23,10 @@ const numbered=s=>{const at={a:s?.a.s,c:s?.c.s};return live(s).map(([id,v],i)=>{
 const nos=r=>both(k=>r.no[k]&&T[k]+' '+r.no[k]);
 const say=t=>{$('msg').textContent=t},tell=t=>{$('last').textContent=t};
 
+// 누르던 숫자는 교본을 보고 오거나 새로 고쳐도 남게 이 탭에만 적어 둔다
+const clamp=()=>{const s=now();for(const k of K)pend[k]=s?Math.max(0,Math.min(pend[k]|0,s[k].n-used(s,k))):0};
 function drawPad(){
+  try{sessionStorage.setItem('ticket:pend',JSON.stringify(pend))}catch{}
   const s=now();
   for(const k of K){
     const n=pend[k],out=used(s,k),rest=s?s[k].n-out:0,next=s?s[k].s+out:0,b=$('k'+k);
@@ -103,7 +106,7 @@ $('sf').onsubmit=e=>{
   if(making){
     if(s&&!live(s).length)ses.pop();
     ses.push({id:uid(),t:Date.now(),...v});pend.a=pend.c=0;view=now().id;tell('장수만큼 누르고 확인을 누르세요')}
-  else{Object.assign(s,v);for(const k of K)pend[k]=Math.min(pend[k],s[k].n-used(s,k));tell('식권 설정을 저장했습니다')}
+  else{Object.assign(s,v);clamp();tell('식권 설정을 저장했습니다')}
   $('sd').close();save()};
 $('set').onclick=()=>openSet(false);$('sn').onclick=$('oldnew').onclick=()=>openSet(true);$('sx').onclick=()=>$('sd').close();
 
@@ -147,8 +150,11 @@ $('copy').onclick=async()=>{
   try{await navigator.clipboard.writeText(t);say('복사했습니다. 엑셀에 붙여넣으세요.')}catch{say('복사하지 못했습니다.')}};
 
 // 같은 브라우저의 다른 탭에서 바뀌면 따라간다. 안 그러면 나중에 저장한 탭이 앞의 기록을 지운다
-addEventListener('storage',e=>{if(e.key&&!e.key.startsWith('ticket:'))return;ses=load('ses',[]);rows=load('rows',{});const s=now();for(const k of K)pend[k]=s?Math.max(0,Math.min(pend[k],s[k].n-used(s,k))):0;draw()});
-draw();if(!now())openSet(true);
+addEventListener('storage',e=>{if(e.key&&!e.key.startsWith('ticket:'))return;ses=load('ses',[]);rows=load('rows',{});clamp();draw()});
+try{Object.assign(pend,JSON.parse(sessionStorage.getItem('ticket:pend')))}catch{}
+clamp();draw();if(!now())openSet(true);
+// 뒤로 가기로 돌아오면 화면이 그대로 되살아나는데, 그사이 바뀐 기록이 있으면 다시 읽는다
+addEventListener('pageshow',e=>{if(e.persisted){ses=load('ses',[]);rows=load('rows',{});clamp();draw()}});
 // 주아체는 1만 폭이 좁아 시계가 매초 흔들린다. 숫자마다 같은 폭의 칸에 넣는다
 const tick=()=>{const t=hms(Date.now());if($('clock').textContent!==t)$('clock').replaceChildren(...[...t].map(x=>x===':'?x:Object.assign(document.createElement('i'),{textContent:x})))};tick();setInterval(tick,250);
 let today=ymd(Date.now());setInterval(()=>{if(ymd(Date.now())!==today){today=ymd(Date.now());draw()}},5000);

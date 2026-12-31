@@ -16,7 +16,8 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
 
 header{background:linear-gradient(#c4457a,#8f2452);color:#fff;text-align:center;padding-block:14px 18px}
 .brand{display:flex;align-items:center;gap:10px}.brand img{border-radius:12px;box-shadow:0 2px 8px #0005}h1{font:700 20px/1.2 var(--cute)}
-#set{background:#fff2;border-color:#fff8;border-radius:999px;font-weight:600}
+header nav{display:flex;gap:6px}header nav>*{display:flex;align-items:center;min-height:44px;padding:8px 13px;border:1px solid #fff8;border-radius:999px;background:#fff2;color:#fff;font-size:15px;text-decoration:none}
+@media (max-width:374px){.brand img{display:none}}
 #clock{font-family:var(--cute);font-size:clamp(44px,13vw,84px);line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-block:8px 2px}
 /* 기록 문구가 한 줄이든 두 줄이든 아래 버튼이 움직이지 않게 두 줄 높이를 늘 비워 둔다 */
 #clock i{display:inline-block;width:.64em;font-style:normal}
