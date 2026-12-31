@@ -48,9 +48,8 @@
 <p class="err" id="se" role="alert"></p>
 <div class="act"><button class="main" id="ss">저장</button><button type="button" id="sx">닫기</button><button type="button" id="sn">새 행사 시작</button></div></form></dialog>
 
-<dialog id="bd"><form method="dialog" id="bf"><h2>회수식권 받기</h2><p class="hint">돌려받은 식권에 적힌 번호를 적으세요. 여러 장이 이어진 번호면 첫 번호와 장수를 적습니다.</p>
-<fieldset><legend>대인</legend><label>식권에 적힌 번호<input id="bas" type="number" inputmode="numeric" min="0" max="999999" step="1" placeholder="예: 3"></label><label>장수<input id="ban" type="number" inputmode="numeric" min="0" max="99999" step="1" placeholder="1"></label><p id="bap"></p></fieldset>
-<fieldset><legend>소인</legend><label>식권에 적힌 번호<input id="bcs" type="number" inputmode="numeric" min="0" max="999999" step="1" placeholder="예: 1"></label><label>장수<input id="bcn" type="number" inputmode="numeric" min="0" max="99999" step="1" placeholder="1"></label><p id="bcp"></p></fieldset>
+<dialog id="bd"><form method="dialog" id="bf"><h2>회수식권 받기</h2><p class="hint">돌려받은 장수만 적으세요. 다음 배부 때 회수식권부터 드리라고 알려 줍니다.</p>
+<div class="two"><label>대인 장수<input id="ban" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></label><label>소인 장수<input id="bcn" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></label><p id="bap" class="out"></p><p id="bcp" class="out"></p></div>
 <p class="err" id="be" role="alert"></p>
 <div class="act"><button class="main">회수</button><button type="button" id="bx">닫기</button></div></form></dialog>
 
@@ -62,8 +61,8 @@
 
 <dialog id="rd"><form method="dialog" id="rf"><h2 id="rh">기록 수정</h2><p id="rt"></p>
 <label>짧은 메모<input id="rm" maxlength="30" placeholder="예: 신부측 단체" autocomplete="off" enterkeyhint="done"></label>
-<div class="two" id="r2"><label>대인 장수<input id="ra" type="number" inputmode="numeric" min="0" step="1"></label><label>소인 장수<input id="rc" type="number" inputmode="numeric" min="0" step="1"></label></div>
-<p class="hint" id="rg">장수를 고치거나 기록을 삭제하면 그 뒤 기록의 번호도 다시 매겨집니다.</p>
+<div class="two"><label>대인 장수<input id="ra" type="number" inputmode="numeric" min="0" step="1"></label><label>소인 장수<input id="rc" type="number" inputmode="numeric" min="0" step="1"></label></div>
+<p class="hint">장수를 고치거나 기록을 삭제하면 그 뒤 기록의 번호도 다시 매겨집니다.</p>
 <p class="err" id="re" role="alert"></p>
 <div class="act"><button class="main" id="rs">저장</button><button type="button" id="rx">닫기</button><button type="button" id="rr" class="red">기록 삭제</button></div></form></dialog>
 

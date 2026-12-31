@@ -59,4 +59,4 @@ fieldset{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;border:1px solid 
 #first{border-radius:14px;border:1px solid var(--line);background:var(--card);padding:8px 14px;margin-bottom:12px;min-height:72px;display:grid;align-content:center;text-align:center;line-height:1.35}#first b{display:block;font-weight:400;font-size:15px}#first span{font-size:17px}
 #first.wait{background:#ffd23e;border-color:#ffd23e;color:#3b1626}#first.wait b{font-size:17px}#first.wait span{font-size:21px}
 .cap small.re{background:#ffd23e;color:#3b1626;border-radius:12px;padding:1px 10px}
-#log .ret b,#log .ret span{color:light-dark(#8a5a00,#ffd23e)}#log .bad{grid-column:2/4;color:var(--red)}
+#log .ret b,#log .ret span{color:light-dark(#8a5a00,#ffd23e)}.out{font-size:14px;color:var(--sub);margin-top:-6px}

@@ -9,7 +9,7 @@ const keep=(k,v)=>{try{localStorage.setItem('ticket:'+k,JSON.stringify(v));local
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 // ses: 행사 목록(마지막이 지금 행사) {id, t:만든 시각, a:{n:처음 받은 장수, s:시작 번호, x:[추가로 받은 묶음 {n,s,t:받은 시각}]}, c:{…}}
-// rows: 기록 id -> {t:시각, e:행사 id, a:대인 장수, c:소인 장수, m:짧은 메모(없을 수 있음)}. 회수한 기록은 a, c가 0이고 r:{a:{n:장수, s:첫 번호}, c:…}가 있다. 번호는 저장하지 않고 늘 앞에서부터 다시 센다
+// rows: 기록 id -> {t:시각, e:행사 id, a:대인 장수, c:소인 장수, m:짧은 메모(없을 수 있음)}. r:1이면 배부가 아니라 회수한 기록이다. 번호는 저장하지 않고 늘 앞에서부터 다시 센다
 let ses=load('ses',[]),rows=load('rows',{}),view='',editRow='',making=false;
 const T={a:'대인',c:'소인'},K=['a','c'],pend={a:0,c:0};
 const now=()=>ses[ses.length-1],seen=()=>ses.find(s=>s.id===view)||now();
@@ -23,29 +23,27 @@ const nums=(ps,...segs)=>{const r=[];
   for(const[from,n]of segs){let off=0;for(const p of ps){const lo=Math.max(from,off),hi=Math.min(from+n,off+p.n);
     if(lo<hi){const a=p.s+lo-off,z=r.at(-1);if(z&&z.s+z.n===a)z.n+=hi-lo;else r.push({s:a,n:hi-lo})}off+=p.n}}
   return r.map(p=>span(p.s,p.n)).join(', ')};
-const at=(ps,l)=>nums(ps,...l.map(p=>[p,1]));
 const both=f=>K.map(f).filter(Boolean).join(' · ');
-/** 기록을 처음부터 시간순으로 따라가 지금 상태를 센다. 회수한 식권은 pool에 모였다가 다음 배부 때 먼저 나간다.
- * 식권은 번호가 아니라 '받은 것 중 몇 장째'(자리)로 센다. 묶음끼리 번호가 겹쳐도 헷갈리지 않게 하려는 것
- * k별: ps 묶음, sum 받은 장수, next 다음에 나갈 자리, pool 회수한 자리, out 나가 있는 자리, rest 남은 장수, back 회수한 장수, over 받은 것보다 많이 나갔는지 */
-const replay=s=>{const st={list:[]};
-  for(const k of K){const ps=s?packs(s,k):[];st[k]={ps,sum:total(ps),next:0,pool:[],out:new Set(),back:0}}
-  live(s).forEach(([id,v],i)=>{const x={id,i:i+1,...v,no:{},show:{},got:{},bad:[]};st.list.push(x);
+/** 기록을 처음부터 시간순으로 따라가 지금 상태를 센다. 회수한 식권은 번호 없이 장수(pool)로만 모였다가 다음 배부 때 먼저 나간다.
+ * k별: ps 묶음, sum 받은 장수, next 번호대로 나간 장수, pool 다시 드릴 회수식권, out 손님이 가지고 있는 장수, back 회수한 장수, rest 남은 장수
+ * over: 받은 것보다 많이 나갔거나, 나간 것보다 많이 회수한 것이 되는지 */
+const replay=s=>{const st={list:[],over:false};
+  for(const k of K){const ps=s?packs(s,k):[];st[k]={ps,sum:total(ps),next:0,pool:0,out:0,back:0}}
+  live(s).forEach(([id,v],i)=>{const x={id,i:i+1,...v,show:{}};st.list.push(x);
     for(const k of K){const q=st[k];
-      if(v.r){const got=[];for(let j=0,b=v.r[k];b&&j<b.n;j++){const p=where(q,b.s+j);if(p<0)x.bad.push(b.s+j+'번');else{q.out.delete(p);q.pool.push(p);got.push(p)}}
-        q.pool.sort((m,n)=>m-n);q.back+=x.got[k]=got.length;x.no[k]=x.show[k]=at(q.ps,got)}
-      else{const t=take(q,v[k]);x.no[k]=at(q.ps,[...t.old,...t.fresh]);x.show[k]=t.text;q.pool.splice(0,t.old.length);q.next+=t.fresh.length;for(const p of[...t.old,...t.fresh])q.out.add(p)}}});
-  for(const k of K){const q=st[k];q.rest=q.sum-q.next+q.pool.length;q.over=q.next>q.sum}
+      if(v.r){q.pool+=v[k];q.back+=v[k];q.out-=v[k]}
+      else{const t=take(q,v[k]);x.show[k]=t.text;q.pool-=t.old;q.next+=t.fresh;q.out+=v[k]}
+      if(q.out<0||q.next>q.sum)st.over=true}});
+  for(const k of K){const q=st[k];q.rest=q.sum-q.next+q.pool}
   return st};
-/** 그 번호의 식권이 나가 있으면 자리, 아니면 -1 */
-const where=(q,x)=>{let off=0;for(const p of q.ps){if(x>=p.s&&x<p.s+p.n&&q.out.has(off+x-p.s))return off+x-p.s;off+=p.n}return -1};
+const plus=(old,fresh)=>[old&&'회수 '+old+'장',fresh].filter(Boolean).join(' + ');
 /** 지금 n장을 드리면 나갈 식권. 회수한 것(old) 먼저, 모자라면 번호대로(fresh) */
-const take=(q,n)=>{const old=q.pool.slice(0,n),fresh=Array.from({length:n-old.length},(_,i)=>q.next+i);
-  return{old,fresh,text:[old.length&&'회수 '+at(q.ps,old),fresh.length&&at(q.ps,fresh)].filter(Boolean).join(' + ')}};
+const take=(q,n)=>{const old=Math.min(q.pool,n),fresh=n-old;return{old,fresh,text:plus(old,nums(q.ps,[q.next,fresh]))}};
+const left=q=>plus(q.pool,nums(q.ps,[q.next,q.sum-q.next]));
 const nos=r=>both(k=>r.show[k]&&T[k]+' '+r.show[k]);
-const count=v=>v.r?'회수 '+both(k=>v.r[k]&&T[k]+' '+v.r[k].n):both(k=>v[k]&&T[k]+' '+v[k]);
-/** 바꿔 보고, 받은 것보다 많이 나간 것이 되면 되돌린다 */
-const attempt=(s,change,back)=>{change();const st=replay(s);if(st.a.over||st.c.over){back();return false}return true};
+const count=v=>(v.r?'회수 ':'')+both(k=>v[k]&&T[k]+' '+v[k]);
+/** 바꿔 보고, 장수가 맞지 않게 되면 되돌린다 */
+const attempt=(s,change,back)=>{change();if(replay(s).over){back();return false}return true};
 const say=t=>{$('msg').textContent=t},tell=t=>{$('last').textContent=t};
 
 // 누르던 숫자는 교본을 보고 오거나 새로 고쳐도 남게 이 탭에만 적어 둔다
@@ -56,17 +54,17 @@ function drawPad(){
   for(const k of K){
     const n=pend[k],q=st[k],b=$('k'+k),sm=b.querySelector('small');
     b.querySelector('b').textContent=n;
-    sm.textContent=!s?'':n?take(q,n).text:q.rest?'다음 '+take(q,1).text:q.sum?'모두 나감':'식권 없음';
-    sm.className=q.pool.length?'re':'';
+    sm.textContent=!s?'':n?take(q,n).text:q.pool?'다음 회수식권':q.rest?'다음 '+take(q,1).text:q.sum?'모두 나감':'식권 없음';
+    sm.className=q.pool?'re':'';
     b.classList.toggle('zero',!n);b.classList.toggle('big',n>99);b.classList.toggle('none',!!s&&!q.rest);
     $('m'+k).disabled=!n;
     const l=$('l'+k);
-    l.querySelector('b').textContent=!s?'-':q.rest?nums(q.ps,...q.pool.map(p=>[p,1]),[q.next,q.sum-q.next]):q.sum?'모두 나감':'없음';
-    l.querySelector('p').textContent=s?q.rest+'장 남음 / '+q.sum+'장'+(q.pool.length?' (회수 '+q.pool.length+'장 포함)':''):'';
+    l.querySelector('b').textContent=!s?'-':q.rest?left(q):q.sum?'모두 나감':'없음';
+    l.querySelector('p').textContent=s?q.rest+'장 남음 / '+q.sum+'장':'';
   }
-  $('ok').disabled=!pend.a&&!pend.c;$('back').disabled=!st.a.out.size&&!st.c.out.size;
+  $('ok').disabled=!pend.a&&!pend.c;$('back').disabled=!st.a.out&&!st.c.out;
   // 회수가 한 번이라도 있었던 행사에서는 알림 줄을 계속 둔다. 다 나갔을 때 줄이 사라지면 버튼 자리가 움직여 잘못 누르기 쉽다
-  const has=st.a.back+st.c.back>0,wait=both(k=>st[k].pool.length&&T[k]+' '+at(st[k].ps,st[k].pool)),next=both(k=>st[k].next<st[k].sum&&T[k]+' '+nums(st[k].ps,[st[k].next,1]));
+  const has=st.a.back+st.c.back>0,wait=both(k=>st[k].pool&&T[k]+' '+st[k].pool+'장'),next=both(k=>st[k].next<st[k].sum&&T[k]+' '+nums(st[k].ps,[st[k].next,1]));
   $('first').hidden=!has;$('first').className=wait?'wait':'';
   const[h,d]=wait?['회수식권을 먼저 드리세요',wait]:['회수식권은 다 드렸습니다. 이제 번호대로 드리세요',next?'다음 '+next:'남은 식권이 없습니다'];
   if($('first').textContent!==h+d){$('first').children[0].textContent=h;$('first').children[1].textContent=d}
@@ -80,12 +78,12 @@ function draw(){
   $('view').replaceChildren(...[...ses].reverse().map(x=>new Option(x===cur?'지금 행사':title(x),x.id)));
   $('view').hidden=ses.length<2;if(s)$('view').value=s.id;
   $('n').textContent=r.length+'건';
-  $('sum').textContent=r.length?both(k=>st[k].sum&&T[k]+' '+st[k].out.size+'장 나감'+(st[k].back?' (회수 '+st[k].back+'장 뺌)':'')):'';
+  $('sum').textContent=r.length?both(k=>st[k].sum&&T[k]+' '+st[k].out+'장 나감'+(st[k].back?' (회수 '+st[k].back+'장 뺌)':'')):'';
   $('empty').hidden=r.length>0;$('empty').textContent=s?'아직 기록이 없습니다.':'먼저 식권 설정에서 받은 장수를 적어 주세요.';
   for(const b of['xls','copy','clear'])$(b).disabled=!r.length;$('undo').disabled=!lastT;
   $('log').replaceChildren(...r.slice(-200).reverse().map(x=>{
     const li=document.createElement('li'),b=document.createElement('button'),el=(t,c,cl='')=>Object.assign(document.createElement(t),{textContent:c,className:cl});
-    b.append(el('b',hms(x.t)),el('span',count(x)),el('small',x.i+'번째'),el('small',nos(x),'no'));if(x.r)b.className='ret';if(x.bad.length)b.append(el('small',x.bad.join(', ')+'은 나가 있지 않은 번호라 세지 않았습니다','bad'));if(x.m)b.append(el('small',x.m,'memo'));b.onclick=()=>openRow(x.id);li.append(b);return li}));
+    b.append(el('b',hms(x.t)),el('span',count(x)),el('small',x.i+'번째'),el('small',nos(x),'no'));if(x.r)b.className='ret';if(x.m)b.append(el('small',x.m,'memo'));b.onclick=()=>openRow(x.id);li.append(b);return li}));
   if(r.length>200)$('log').append(Object.assign(document.createElement('li'),{className:'hint',textContent:'최근 200건만 표시합니다. 엑셀에는 모두 들어갑니다.'}));
   $('sync').textContent=localOk?'기록은 이 기기의 브라우저에만 저장되며 다른 기기와 합쳐지지 않습니다. 방문 기록을 지우면 사라질 수 있으니 행사가 끝나면 엑셀로 저장해 두세요.':'이 브라우저에 저장할 수 없습니다. 닫기 전에 엑셀로 저장하세요.';
 }
@@ -162,38 +160,32 @@ $('mf').onsubmit=e=>{
   $('md').close();view=s.id;save();
   tell(both(k=>add[k].n&&T[k]+' '+add[k].n+'장')+' 추가했습니다\n'+both(k=>add[k].n&&T[k]+' '+span(add[k].s,add[k].n)));scrollTo(0,0)};
 
-// 손님이 돌려준 식권. 번호를 적어 두면 다음 배부 때 먼저 나간다
-const gave=k=>{const s=$('b'+k+'s').value.trim();return{n:int('b'+k+'n',s?1:0),s:int('b'+k+'s',-1)}};
-const missing=(q,p)=>{for(let j=0;j<p.n;j++)if(where(q,p.s+j)<0)return p.s+j};
-function openBack(){if(!now())return openSet(true);$('bf').reset();$('be').textContent='';backPreview();$('bd').showModal();$('bas').focus()}
-function backPreview(){const st=replay(now());for(const k of K){const p=gave(k),x=!wrong([p])&&p.s>=0?missing(st[k],p):undefined;
-  $('b'+k+'p').textContent=wrong([p])||p.s<0||!p.n?'0장':x===undefined?span(p.s,p.n)+' ('+p.n+'장)':x+'번은 지금 나가 있는 번호가 아닙니다'}}
-$('back').onclick=openBack;$('bf').oninput=backPreview;$('bx').onclick=()=>$('bd').close();
+// 손님이 돌려준 식권. 번호는 따지지 않고 장수만 센다
+function openBack(){if(!now())return openSet(true);$('bf').reset();$('be').textContent='';const st=replay(now());for(const k of K)$('b'+k+'p').textContent='지금 '+st[k].out+'장 나가 있음';$('bd').showModal();$('ban').focus()}
+$('back').onclick=openBack;$('bx').onclick=()=>$('bd').close();
 $('bf').onsubmit=e=>{
-  e.preventDefault();const s=now(),st=replay(s),r={},err=t=>{$('be').textContent=t};
-  for(const k of K){const p=gave(k);if(wrong([p]))return err(T[k]+' 칸에는 숫자만 적어 주세요.');
-    if(p.n&&p.s<0)return err(T[k]+' 식권에 적힌 번호를 적어 주세요.');if(!p.n)continue;
-    const x=missing(st[k],p);if(x!==undefined)return err(T[k]+' '+x+'번은 지금 나가 있는 번호가 아닙니다. 식권에 적힌 번호를 확인해 주세요.');r[k]=p}
-  if(!r.a&&!r.c)return err('돌려받은 식권 번호를 적어 주세요.');
-  const id=uid();rows[id]={t:Date.now(),e:s.id,a:0,c:0,r};$('bd').close();view=s.id;save();
-  tell(both(k=>r[k]&&T[k]+' '+span(r[k].s,r[k].n))+' 회수했습니다\n다음 분께 먼저 드리세요');scrollTo(0,0);beep();say('')};
+  e.preventDefault();const s=now(),st=replay(s),v={},err=t=>{$('be').textContent=t};
+  for(const k of K){v[k]=int('b'+k+'n',0);if(Number.isNaN(v[k]))return err(T[k]+' 칸에는 숫자만 적어 주세요.');
+    if(v[k]>st[k].out)return err(T[k]+' 식권은 '+st[k].out+'장까지 회수할 수 있습니다.')}
+  if(!v.a&&!v.c)return err('돌려받은 장수를 적어 주세요.');
+  rows[uid()]={t:Date.now(),e:s.id,...v,r:1};$('bd').close();view=s.id;save();
+  tell(both(k=>v[k]&&T[k]+' '+v[k]+'장')+' 회수했습니다\n다음 분께 먼저 드리세요');scrollTo(0,0);beep();say('')};
 
 // 고쳐 적기 시작하면 앞의 잘못 안내는 지운다
 for(const[f,e]of[['sf','se'],['mf','me'],['bf','be'],['rf','re']])$(f).addEventListener('input',()=>{$(e).textContent=''});
 
-function openRow(id){const v=rows[id];if(!v)return;editRow=id;$('rt').textContent=ymd(v.t)+' '+hms(v.t);$('rm').value=v.m||'';$('ra').value=v.a;$('rc').value=v.c;$('rh').textContent=v.r?'회수 기록':'기록 수정';$('rg').textContent=v.r?'회수한 번호가 틀렸다면 기록을 삭제하고 다시 회수해 주세요.':'장수를 고치거나 기록을 삭제하면 그 뒤 기록의 번호도 다시 매겨집니다.';$('r2').hidden=!!v.r;$('re').textContent='';$('rd').showModal()}
+function openRow(id){const v=rows[id];if(!v)return;editRow=id;$('rt').textContent=ymd(v.t)+' '+hms(v.t);$('rm').value=v.m||'';$('ra').value=v.a;$('rc').value=v.c;$('rh').textContent=v.r?'회수 기록':'기록 수정';$('re').textContent='';$('rd').showModal()}
 $('rx').onclick=()=>$('rd').close();
 $('rf').onsubmit=e=>{
   e.preventDefault();const v=rows[editRow],s=v&&ses.find(x=>x.id===v.e),err=t=>{$('re').textContent=t};if(!s)return $('rd').close();
   const n={a:int('ra',0),c:int('rc',0)},m=$('rm').value.replace(/\s+/g,' ').trim();
-  if(v.r){rows[editRow]={...v,m};$('rd').close();save();return say('저장했습니다.')}
   const st=replay(s);
   for(const k of K){if(Number.isNaN(n[k]))return err(T[k]+' 칸에는 숫자만 적어 주세요.');
-    const max=st[k].rest+v[k]-(s===now()?pend[k]:0);if(n[k]>max)return err(T[k]+' 식권이 모자랍니다. '+max+'장까지 적을 수 있습니다.')}
+    if(v.r)continue;const max=st[k].rest+v[k]-(s===now()?pend[k]:0);if(n[k]>max)return err(T[k]+' 식권이 모자랍니다. '+max+'장까지 적을 수 있습니다.')}
   if(!n.a&&!n.c)return err('둘 다 0장이면 기록 삭제를 눌러 주세요.');
-  if(!attempt(s,()=>{rows[editRow]={...v,...n,m}},()=>{rows[editRow]=v}))return err('이렇게 고치면 뒤의 기록에서 식권이 모자랍니다. 회수 기록을 확인해 주세요.');$('rd').close();save();say('저장했습니다.')};
+  if(!attempt(s,()=>{rows[editRow]={...v,...n,m}},()=>{rows[editRow]=v}))return err('이렇게 고치면 나간 장수와 회수한 장수가 맞지 않습니다. 다시 확인해 주세요.');$('rd').close();save();say('저장했습니다.')};
 $('rr').onclick=()=>{const v=rows[editRow],s=v&&ses.find(x=>x.id===v.e);
-  if(s&&!attempt(s,()=>{delete rows[editRow]},()=>{rows[editRow]=v}))return $('re').textContent='이 기록을 지우면 뒤의 기록에서 식권이 모자랍니다. 뒤의 기록을 먼저 고쳐 주세요.';
+  if(s&&!attempt(s,()=>{delete rows[editRow]},()=>{rows[editRow]=v}))return $('re').textContent='이 기록을 지우면 뒤의 기록과 장수가 맞지 않습니다. 뒤의 기록을 먼저 고쳐 주세요.';
   $('rd').close();save();say('기록을 삭제했습니다.')};
 $('undo').onclick=()=>{const l=live(now()).pop();if(!l)return;delete rows[l[0]];view=now().id;save();say(count(l[1])+' · '+hms(l[1].t)+' 기록을 취소했습니다.');tell('마지막 기록을 취소했습니다')};
 $('clear').onclick=()=>{$('ct').textContent='지금 보이는 기록 '+live(seen()).length+'건을 삭제합니다. 되돌릴 수 없으니 먼저 엑셀로 저장해 두세요.';$('cd').showModal()};
@@ -204,15 +196,15 @@ $('snd').checked=load('snd',true);$('snd').onchange=e=>{keep('snd',e.target.chec
 
 const HEAD=['번호','입력시각','구분','대인','소인','대인 번호','소인 번호','메모'];
 // 회수한 장수는 빼기로 적어서, 칸을 더하면 실제로 나가 있는 장수가 되게 한다
-const net=(x,k)=>x.r?-x.got[k]||0:x[k];
+const net=(x,k)=>x.r&&x[k]?-x[k]:x[k];
 function book(){
   const s=seen(),st=replay(s),r=st.list,ser=t=>(Math.floor(t/1000)*1000-new Date(t).getTimezoneOffset()*6e4)/864e5+25569;
   const N=(v,z)=>({t:'n',v,z}),S=v=>({t:'s',v:String(v)}),wb=XLSX.utils.book_new();
-  const ws=XLSX.utils.aoa_to_sheet([HEAD.map(S),...r.map(x=>[N(x.i),N(ser(x.t),'yyyy-mm-dd hh:mm:ss'),S(x.r?'회수':'배부'),N(net(x,'a')),N(net(x,'c')),S(x.no.a),S(x.no.c),S(x.m||'')])]);
+  const ws=XLSX.utils.aoa_to_sheet([HEAD.map(S),...r.map(x=>[N(x.i),N(ser(x.t),'yyyy-mm-dd hh:mm:ss'),S(x.r?'회수':'배부'),N(net(x,'a')),N(net(x,'c')),S(x.show.a||''),S(x.show.c||''),S(x.m||'')])]);
   ws['!cols']=[7,20,7,7,7,18,18,24].map(wch=>({wch}));ws['!autofilter']={ref:'A1:H'+(r.length+1)};
   XLSX.utils.book_append_sheet(wb,ws,'기록');
   const w2=XLSX.utils.aoa_to_sheet([['구분','받은 장수','받은 번호','나간 장수','나간 번호','회수한 장수','남은 장수','남은 번호'].map(S),
-    ...K.map(k=>{const q=st[k];return[S(T[k]),N(q.sum),S(nums(q.ps,[0,q.sum])),N(q.out.size),S(at(q.ps,[...q.out].sort((m,n)=>m-n))),N(q.back),N(q.rest),S(nums(q.ps,...q.pool.map(p=>[p,1]),[q.next,q.sum-q.next]))]})]);
+    ...K.map(k=>{const q=st[k];return[S(T[k]),N(q.sum),S(nums(q.ps,[0,q.sum])),N(q.out),S(nums(q.ps,[0,q.next])),N(q.back),N(q.rest),S(left(q))]})]);
   w2['!cols']=[8,11,24,11,24,12,11,24].map(wch=>({wch}));XLSX.utils.book_append_sheet(wb,w2,'요약');
   const w3=XLSX.utils.aoa_to_sheet([['구분','받은 때','장수','번호'].map(S),...K.flatMap(k=>packs(s,k).map(p=>[S(T[k]),N(ser(p.t),'yyyy-mm-dd hh:mm:ss'),N(p.n),S(span(p.s,p.n))]))]);
   w3['!cols']=[8,20,8,18].map(wch=>({wch}));XLSX.utils.book_append_sheet(wb,w3,'받은 식권');
@@ -225,7 +217,7 @@ $('xls').onclick=async()=>{
     try{await navigator.share({files:[f]});return say('엑셀 파일을 내보냈습니다.')}catch(x){if(x.name==='AbortError')return say('저장을 취소했습니다.')}}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);say('엑셀 파일을 내려받았습니다.')};
 $('copy').onclick=async()=>{
-  const t=[HEAD.join('\t'),...replay(seen()).list.map(x=>[x.i,ymd(x.t)+' '+hms(x.t),x.r?'회수':'배부',net(x,'a'),net(x,'c'),x.no.a,x.no.c,x.m||''].join('\t'))].join('\n');
+  const t=[HEAD.join('\t'),...replay(seen()).list.map(x=>[x.i,ymd(x.t)+' '+hms(x.t),x.r?'회수':'배부',net(x,'a'),net(x,'c'),x.show.a||'',x.show.c||'',x.m||''].join('\t'))].join('\n');
   try{await navigator.clipboard.writeText(t);say('복사했습니다. 엑셀에 붙여넣으세요.')}catch{say('복사하지 못했습니다.')}};
 
 // 같은 브라우저의 다른 탭에서 바뀌면 따라간다. 안 그러면 나중에 저장한 탭이 앞의 기록을 지운다
