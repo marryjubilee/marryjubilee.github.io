@@ -128,7 +128,9 @@ function openSet(fresh){
   $('sh').textContent=making?(s?'지금까지의 기록은 그대로 남고, 새 식권으로 처음부터 셉니다.':'시작하기 전에 받은 식권 장수를 적어 주세요.'):[live(s).length&&'시작 번호를 바꾸면 이미 기록한 번호도 함께 바뀝니다.',K.some(k=>s[k].x?.length)&&'추가로 받은 식권은 0장으로 고치면 지워집니다.'].filter(Boolean).join(' ');
   for(const k of K){$(k+'n').value=making?'':s[k].n;$(k+'s').value=making?1:s[k].s;
     $('ex'+k).replaceChildren(...(making?[]:s[k].x||[]).flatMap((p,i)=>[field('추가 '+(i+1)+' 장수',k+'n'+i,p.n),field('시작 번호',k+'s'+i,p.s)]))}
-  $('se').textContent='';preview();if(!$('sd').open)$('sd').showModal();if(making)$('an').focus()}
+  $('se').textContent='';preview();
+  // 창이 열리면 브라우저가 첫 칸에 커서를 넣어 키보드가 올라온다. 제목에 포커스를 두어 막는다
+  if(!$('sd').open)$('sd').showModal();$('st').focus()}
 const list=ps=>{ps=ps.filter(p=>p.n>0);return !wrong(ps)&&total(ps)?nums(ps,[0,total(ps)])+' ('+total(ps)+'장)':'0장'};
 function preview(){for(const k of K)$(k+'p').textContent=list(typed(k))}
 $('sf').oninput=preview;

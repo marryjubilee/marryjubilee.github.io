@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-title" content="메쥬 식권접수">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
-<link rel="stylesheet" href="style.css?v=6">
-<script src="xlsx.js" defer></script><script src="app.js?v=6" defer></script>
+<link rel="stylesheet" href="style.css?v=7">
+<script src="xlsx.js" defer></script><script src="app.js?v=7" defer></script>
 </head><body>
 <header>
 <div class="row"><div class="brand"><img src="icon-180.png?v=2" alt="" width="48" height="48"><h1>메쥬 식권접수</h1></div><nav><a href="manual.html">사용법</a><button id="set">식권 설정</button></nav></div>
@@ -42,7 +42,7 @@
 <p class="hint" id="sync"></p>
 </section>
 
-<dialog id="sd"><form method="dialog" id="sf"><h2 id="st">식권 설정</h2><p class="hint" id="sh"></p>
+<dialog id="sd"><form method="dialog" id="sf"><h2 id="st" tabindex="-1" autofocus>식권 설정</h2><p class="hint" id="sh"></p>
 <fieldset><legend>대인</legend><label>받은 장수<input id="an" type="number" inputmode="numeric" min="0" max="99999" step="1" placeholder="예: 150"></label><label>시작 번호<input id="as" type="number" inputmode="numeric" min="0" max="999999" step="1"></label><div class="extra" id="exa"></div><p id="ap"></p></fieldset>
 <fieldset><legend>소인</legend><label>받은 장수<input id="cn" type="number" inputmode="numeric" min="0" max="99999" step="1" placeholder="예: 20"></label><label>시작 번호<input id="cs" type="number" inputmode="numeric" min="0" max="999999" step="1"></label><div class="extra" id="exc"></div><p id="cp"></p></fieldset>
 <p class="err" id="se" role="alert"></p>
