@@ -151,7 +151,7 @@ $('set').onclick=()=>openSet(false);$('sn').onclick=$('oldnew').onclick=()=>open
 const more=k=>({n:int('m'+k+'n',0),s:int('m'+k+'s',1)});
 function openMore(){const s=now();if(!s)return openSet(true);
   for(const k of K){const z=packs(s,k).at(-1);$('m'+k+'n').value='';$('m'+k+'s').value=z?z.s+z.n:s[k].s}
-  $('me').textContent='';morePreview();$('md').showModal()}
+  $('me').textContent='';morePreview();$('md').showModal();$('mt').focus()}
 function morePreview(){for(const k of K){const p=more(k),hit=p.n>0&&packs(now(),k).some(q=>p.s<q.s+q.n&&q.s<p.s+p.n);$('m'+k+'p').textContent=list([p])+(hit?' · 이미 받은 번호와 겹칩니다':'')}}
 $('more').onclick=openMore;$('mf').oninput=morePreview;$('mx').onclick=()=>$('md').close();
 $('mf').onsubmit=e=>{
@@ -163,7 +163,7 @@ $('mf').onsubmit=e=>{
   tell(both(k=>add[k].n&&T[k]+' '+add[k].n+'장')+' 추가했습니다\n'+both(k=>add[k].n&&T[k]+' '+span(add[k].s,add[k].n)));scrollTo(0,0)};
 
 // 손님이 돌려준 식권. 번호는 따지지 않고 장수만 센다
-function openBack(){if(!now())return openSet(true);$('bf').reset();$('be').textContent='';const st=replay(now());for(const k of K)$('b'+k+'p').textContent='지금 '+st[k].out+'장 나가 있음';$('bd').showModal();$('ban').focus()}
+function openBack(){if(!now())return openSet(true);$('bf').reset();$('be').textContent='';const st=replay(now());for(const k of K)$('b'+k+'p').textContent='지금 '+st[k].out+'장 나가 있음';$('bd').showModal();$('bt').focus()}
 $('back').onclick=openBack;$('bx').onclick=()=>$('bd').close();
 $('bf').onsubmit=e=>{
   e.preventDefault();const s=now(),st=replay(s),v={},err=t=>{$('be').textContent=t};
