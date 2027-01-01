@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-title" content="메쥬 식권접수">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
-<link rel="stylesheet" href="style.css?v=7">
-<script src="xlsx.js" defer></script><script src="app.js?v=7" defer></script>
+<link rel="stylesheet" href="style.css?v=8">
+<script src="xlsx.js" defer></script><script src="app.js?v=8" defer></script>
 </head><body>
 <header>
 <div class="row"><div class="brand"><img src="icon-180.png?v=2" alt="" width="48" height="48"><h1>메쥬 식권접수</h1></div><nav><a href="manual.html">사용법</a><button id="set">식권 설정</button></nav></div>
@@ -48,12 +48,12 @@
 <p class="err" id="se" role="alert"></p>
 <div class="act"><button class="main" id="ss">저장</button><button type="button" id="sx">닫기</button><button type="button" id="sn">새 행사 시작</button></div></form></dialog>
 
-<dialog id="bd"><form method="dialog" id="bf"><h2>회수식권 받기</h2><p class="hint">돌려받은 장수만 적으세요. 다음 배부 때 회수식권부터 드리라고 알려 줍니다.</p>
+<dialog id="bd"><form method="dialog" id="bf"><h2 id="bt" tabindex="-1" autofocus>회수식권 받기</h2><p class="hint">돌려받은 장수만 적으세요. 다음 배부 때 회수식권부터 드리라고 알려 줍니다.</p>
 <div class="two"><label>대인 장수<input id="ban" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></label><label>소인 장수<input id="bcn" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></label><p id="bap" class="out"></p><p id="bcp" class="out"></p></div>
 <p class="err" id="be" role="alert"></p>
 <div class="act"><button class="main">회수</button><button type="button" id="bx">닫기</button></div></form></dialog>
 
-<dialog id="md"><form method="dialog" id="mf"><h2>추가 식권 받기</h2><p class="hint">더 받은 장수와 그 묶음의 첫 번호를 적으세요. 지금 식권을 다 쓰면 이어서 셉니다.</p>
+<dialog id="md"><form method="dialog" id="mf"><h2 id="mt" tabindex="-1" autofocus>추가 식권 받기</h2><p class="hint">더 받은 장수와 그 묶음의 첫 번호를 적으세요. 지금 식권을 다 쓰면 이어서 셉니다.</p>
 <fieldset><legend>대인</legend><label>추가 장수<input id="man" type="number" inputmode="numeric" min="0" max="99999" step="1" placeholder="예: 30"></label><label>시작 번호<input id="mas" type="number" inputmode="numeric" min="0" max="999999" step="1"></label><p id="map"></p></fieldset>
 <fieldset><legend>소인</legend><label>추가 장수<input id="mcn" type="number" inputmode="numeric" min="0" max="99999" step="1" placeholder="예: 10"></label><label>시작 번호<input id="mcs" type="number" inputmode="numeric" min="0" max="999999" step="1"></label><p id="mcp"></p></fieldset>
 <p class="err" id="me" role="alert"></p>
