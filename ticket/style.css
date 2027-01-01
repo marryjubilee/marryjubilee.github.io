@@ -60,3 +60,4 @@ fieldset{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;border:1px solid 
 #first.wait{background:#ffd23e;border-color:#ffd23e;color:#33211a}#first.wait b{font-size:17px}#first.wait span{font-size:21px}
 .cap small.re{background:#ffd23e;color:#33211a;border-radius:12px;padding:1px 10px}
 #log .ret b,#log .ret span{color:light-dark(#1f6b45,#9ed9b0)}.out{font-size:14px;color:var(--sub);margin-top:-6px}
+#st:focus{outline:none}
