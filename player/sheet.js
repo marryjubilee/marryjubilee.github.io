@@ -46,6 +46,10 @@ export class Stamp {
     Object.assign(t, { year: num(m[1]), month: num(m[2]), day: num(m[3]), seconds: hour * 3600 + minute * 60 + (second || 0), length: second === null ? 60 : 1, text: s })
     return t.month !== null && (t.month < 1 || t.month > 12 || t.day < 1 || t.day > 31) ? null : t
   }
+  /** 날짜를 뺀 시각: '12/20 13:54' → '13:54', '2026-12-20 오후 1:54:07' → '오후 1:54:07' */
+  get clock () { return this.month === null ? this.text : this.text.replace(/^.*?(?=\s*(?:(?:오전|오후|AM|PM|am|pm)\s*)?\d{1,2}:\d{2})/, '').trim() }
+  /** 표 위에 적는 날짜: '12월 20일', 연도가 있으면 '2026년 12월 20일'. 날짜가 없으면 빈칸 */
+  get date () { return this.month === null ? '' : (this.year === null ? '' : this.year + '년 ') + `${this.month}월 ${this.day}일` }
   /** 엑셀이 날짜를 숫자로 저장했을 때(1900년부터의 날 수)도 읽는다. shift: 1904년부터 세는 파일이면 더할 날 수 */
   static cell (c, shift = 0) {
     if (!c) return null
@@ -212,7 +216,15 @@ function makeSheet (id, name, cells, bills, shift) {
     if (money && i >= 0 && texts[i] && bill && bill.person === (line.get(title.get('성함'))?.text ?? '')) texts[i] += ` (${bill.note})`
     if (texts.some(Boolean)) rows.push({ id: r, cells: texts, stamp })
   }
-  return rows.some(r => r.stamp) ? { id, name, columns: order.map(c => header.get(c)?.text || ''), rows } : null
+  return rows.some(r => r.stamp) ? { id, name, columns: order.map(c => header.get(c)?.text || ''), rows, day: splitDay(rows) } : null
+}
+/** 가장 많이 나오는 날짜를 표 위에 한 번만 적게 돌려주고, 줄에는 시각만 남긴다(r.time). 날짜가 다른 줄은 그 날짜를 시각 앞에 남겨 둔다. (앱 플레이어와 같은 방법) */
+function splitDay (rows) {
+  const count = new Map()
+  for (const { stamp } of rows) if (stamp?.date) count.set(stamp.date, (count.get(stamp.date) || 0) + 1)
+  const day = [...count].reduce((a, b) => b[1] > a[1] ? b : a, ['', 0])[0]
+  for (const r of rows) r.time = !r.stamp ? r.cells[0] : !r.stamp.date || r.stamp.date === day ? r.stamp.clock : r.stamp.text
+  return day
 }
 
 /** 다섯 글자가 넘는 글자는 앞의 다섯 글자만 준다. 짧거나, 금액·날짜·전화번호처럼 숫자로 된 것이면 줄이지 않는다(null). */

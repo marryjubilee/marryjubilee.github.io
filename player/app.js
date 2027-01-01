@@ -169,7 +169,7 @@ const choose = async kind => open(await pc.choose(kind))
 /** 긴 글자를 펼쳐 둔 칸과, 찾는 말이 있어 저절로 펼쳐진 것을 다시 접은 칸 */
 const opened = new Set(), shut = new Set()
 function pickSheet (i) {
-  opened.clear(); shut.clear(); sheet = sheets[i]; picked = null; $('sheets').value = i
+  opened.clear(); shut.clear(); sheet = sheets[i]; picked = null; $('sheets').value = i; $('bookDay').textContent = sheet.day; $('bookDay').hidden = !sheet.day
   const tr = document.createElement('tr')
   for (const t of sheet.columns) { const th = document.createElement('th'); th.textContent = t; if (isBond(t)) th.className = 'bond'; tr.append(th) }
   const at = numberAt(sheet.columns), no = tr.children[at], th = document.createElement('th'); th.textContent = '짧은 메모'; th.className = 'memo'; (PHONE.matches ? tr.lastChild : no).after(th) // 스마트폰에서는 이름과 금액이 먼저 보이게 메모를 맨 뒤에 둔다
@@ -194,17 +194,11 @@ function memoCell (r) {
   i.onkeydown = e => { if (e.isComposing) return; if (e.key === 'Escape') i.value = old; if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); i.blur() } }
   td.append(i); return td
 }
-/** 장부가 모두 같은 날이면 그 날짜. 표에는 시각만 보여 주고 날짜는 시트 이름 왼쪽에 한 번만 적는다. 여러 날이 섞였거나 날짜가 없으면 '' */
-const oneDay = rows => {
-  const days = new Set(rows.filter(r => r.stamp).map(({ stamp: s }) => s.day === null ? '' : [s.year, s.month, s.day].filter(n => n !== null).map(n => String(n).padStart(2, '0')).join('-')))
-  return days.size === 1 ? [...days][0] : ''
-}
-const timeOnly = text => text.replace(/^.*?(?=(?:오전|오후|AM|PM)?\s*\d{1,2}:\d{2})/i, '').trim()
 /** 글자 칸. 다섯 글자가 넘으면 앞부분만 보여 주고, … 단추를 누르면 펼친다. 찾는 말이 감춰진 곳에 있으면 펼쳐서 보여 준다. */
-function textCell (r, i, whole, word, clockOnly) {
+function textCell (r, i, whole, word, full) {
   const td = document.createElement('td'), text = r.cells[i], bond = isBond(sheet.columns[i]), short = whole ? null : brief(text, bond ? 2 : undefined), id = r.id + '/' + i
   td.title = text; if (bond) td.className = 'bond'
-  if (clockOnly) { td.textContent = timeOnly(text); return td }
+  if (!i) { td.textContent = full ? text : r.time; return td } // 날짜는 표 위에 있으니 시각만. 마우스를 올리면 날짜까지 나온다
   if (short === null) { td.textContent = text; return td }
   const hidden = word && text.toLowerCase().includes(word) && !short.toLowerCase().includes(word), b = document.createElement('button')
   b.type = 'button'; b.tabIndex = -1
@@ -221,11 +215,10 @@ addEventListener('beforeunload', () => document.activeElement?.blur()) // 쓰던
 function drawRows () {
   const word = $('search').value.trim().toLowerCase()
   shown = word ? sheet.rows.filter(r => [r.memo, ...r.cells].some(c => c.toLowerCase().includes(word))) : sheet.rows
-  const at = numberAt(sheet.columns), day = oneDay(sheet.rows)
-  $('bookDay').textContent = day; $('bookDay').hidden = !day
+  const at = numberAt(sheet.columns), full = PHONE.matches && new Set(sheet.rows.map(r => r.stamp?.date).filter(Boolean)).size > 1 // 스마트폰은 표 위의 날짜를 감추므로, 여러 날이 섞인 장부는 줄마다 날짜를 남긴다
   $('table').querySelector('tbody').replaceChildren(...shown.map(r => {
     const tr = document.createElement('tr')
-    r.cells.forEach((_t, i) => tr.append(textCell(r, i, !i || i === at, word, !i && day && r.stamp)))
+    r.cells.forEach((_t, i) => tr.append(textCell(r, i, !i || i === at, word, full)))
     if (at) tr.children[at].className = 'no'
     ;(PHONE.matches ? tr.lastChild : tr.children[at]).after(memoCell(r))
     tr.classList.toggle('picked', r === picked)
